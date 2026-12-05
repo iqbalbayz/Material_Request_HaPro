@@ -65,6 +65,10 @@
     }
     .status-inline.ok { display: block; background: var(--success-bg); color: var(--success-text); border: 1px solid #a7f3d0; }
     .status-inline.err { display: block; background: var(--err-bg); color: var(--err-text); border: 1px solid #fecaca; }
+    .reset-box { margin-top: 24px; padding: 16px; border: 1px solid #fecaca; background: #fef2f2; border-radius: 8px; }
+    .reset-options { display: grid; gap: 6px; margin-bottom: 12px; }
+    .reset-options label { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+    .reset-options input[type=checkbox] { width: auto; margin: 0; }
     .actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     .hidden { display: none !important; }
     .modal-backdrop {
@@ -219,6 +223,33 @@
           </thead>
           <tbody id="usersTableBody"></tbody>
         </table>
+
+        <div class="reset-box">
+          <h3 style="margin:0 0 6px;color:#b91c1c">Reset Data ke Default</h3>
+          <p class="muted" style="margin:0 0 10px">Menghapus data terpilih dan mengembalikannya ke kondisi awal. Tindakan ini tidak dapat dibatalkan, kecuali dari sheet cadangan.</p>
+          <form id="resetForm" onsubmit="handleResetData(event)">
+            <div class="reset-options">
+              <label><input type="checkbox" name="resetTarget" value="requests" checked /> Riwayat pengajuan <span class="muted">(dikosongkan)</span></label>
+              <label><input type="checkbox" name="resetTarget" value="items" /> Master kode barang <span class="muted">(dikosongkan)</span></label>
+              <label><input type="checkbox" name="resetTarget" value="locations" /> Lokasi pengiriman <span class="muted">(kembali ke LOK-01 bawaan)</span></label>
+              <label><input type="checkbox" name="resetTarget" value="users" /> User <span class="muted">(kembali ke 4 akun bawaan; Anda akan otomatis keluar)</span></label>
+              <label><input type="checkbox" id="resetBackup" checked /> Buat cadangan sheet sebelum reset</label>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Password Super Admin</label>
+                <input id="resetPassword" type="password" autocomplete="current-password" required />
+              </div>
+              <div class="form-group">
+                <label>Ketik <b>RESET</b> untuk konfirmasi</label>
+                <input id="resetConfirmText" type="text" autocomplete="off" required />
+              </div>
+            </div>
+            <div class="actions-row">
+              <button type="submit" class="danger" id="resetBtn">Reset Data</button>
+            </div>
+          </form>
+        </div>
       </div>
 
       <!-- TAB 2: MANAGER - MASTER KODE BARANG -->
@@ -779,6 +810,39 @@
         })
         .withFailureHandler(err => showStatus(err.message, true))
         .deleteUser(currentUser.username, uname);
+    }
+
+    /* ========== RESET DATA KE DEFAULT ========== */
+    function handleResetData(e) {
+      e.preventDefault();
+      const targets = Array.from(document.querySelectorAll('input[name="resetTarget"]:checked')).map(x => x.value);
+      if (!targets.length) { showStatus('Pilih minimal satu data yang akan direset.', true); return; }
+      const confirmText = document.getElementById('resetConfirmText').value.trim();
+      if (confirmText !== 'RESET') { showStatus('Ketik RESET (huruf besar) untuk konfirmasi.', true); return; }
+      if (!confirm('Yakin mereset data terpilih ke default? Tindakan ini tidak dapat dibatalkan.')) return;
+
+      const btn = document.getElementById('resetBtn');
+      btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          document.getElementById('resetForm').reset();
+          document.querySelector('input[name="resetTarget"][value="requests"]').checked = true;
+          if (res.targets.indexOf('users') !== -1) {
+            logout();
+            showStatus(res.message + ' Silakan login ulang dengan akun bawaan.', false);
+            return;
+          }
+          showStatus(res.message, false);
+          loadUsers();
+        })
+        .withFailureHandler(err => { btn.disabled = false; showStatus(err.message, true); })
+        .resetData(currentUser.username, {
+          targets: targets,
+          password: document.getElementById('resetPassword').value,
+          konfirmasi: confirmText,
+          backup: document.getElementById('resetBackup').checked
+        });
     }
 
     /* ========== MASTER KODE BARANG ========== */
