@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengajuan Material Haruman Property</title>
+  <style>
+    :root {
+      --navy: #1b365d;
+      --navy-dark: #12243f;
+      --blue-soft: #eef3f9;
+      --border: #d0d7de;
+      --bg: #f5f7fa;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+    }
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .topbar {
+      background: var(--navy); color: #fff; padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; }
+    .session-box { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .badge { background: rgba(255,255,255,0.16); padding: 3px 8px; border-radius: 999px; font-size: 12px; }
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px 40px; }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .login-card { max-width: 420px; margin: 48px auto; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #374151; }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 13px; background: #fff;
+    }
+    button {
+      background: var(--navy); color: #fff; border: none; padding: 8px 14px;
+      border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold;
+    }
+    button:hover { background: var(--navy-dark); }
+    button.secondary { background: #e5e7eb; color: #111827; }
+    button.secondary:hover { background: #d1d5db; }
+    button.danger { background: #b91c1c; color: #fff; }
+    button.small { padding: 5px 9px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: middle; }
+    th { background: var(--blue-soft); color: var(--navy); font-weight: bold; }
+    .status-inline {
+      display: none; position: fixed; top: 64px; right: 16px; z-index: 100; max-width: 360px;
+      padding: 10px 14px; border-radius: 6px; font-size: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.18);
+    }
+    .status-inline.ok { display: block; background: var(--success-bg); color: var(--success-text); border: 1px solid #a7f3d0; }
+    .status-inline.err { display: block; background: var(--err-bg); color: var(--err-text); border: 1px solid #fecaca; }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 8px; max-width: 780px; width: 100%;
+      max-height: 85vh; overflow-y: auto; padding: 18px; border: 1px solid var(--border);
+    }
+    .sign-box {
+      border: 1px solid var(--border); border-radius: 6px; padding: 12px;
+      background: #fafbfc; text-align: center;
+    }
+    .sign-role { font-size: 12px; font-weight: bold; color: var(--navy); margin-bottom: 8px; }
+    .sign-space { display: flex; align-items: flex-end; justify-content: center; height: 64px; border-bottom: 1px dashed #9ca3af; margin: 8px 16px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    button.success { background: #047857; } button.success:hover { background: #065f46; }
+    .table-wrap { overflow-x: auto; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .empty { text-align: center; color: var(--muted); padding: 22px; }
+    .chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+    .chip.Diajukan { background: #fef3c7; color: #92400e; } .chip.Disetujui { background: #d1fae5; color: #065f46; }
+    .chip.Ditolak { background: #fee2e2; color: #991b1b; } .chip.Selesai { background: #dbeafe; color: #1e40af; }
+    .chip.Draft { background: #e5e7eb; color: #374151; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: #fff; color: var(--text);
+      border: 1px solid var(--border); border-left: 4px solid var(--border); padding: 10px 12px; text-align: left; }
+    .stat:hover { background: var(--blue-soft); } .stat b { font-size: 22px; } .stat span { font-size: 12px; font-weight: normal; color: var(--muted); }
+    .stat.Diajukan { border-left-color: #f59e0b; } .stat.Disetujui { border-left-color: #10b981; }
+    .stat.Ditolak { border-left-color: #ef4444; } .stat.Selesai { border-left-color: #3b82f6; }
+    .decision { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 13px; }
+    .decision.ok { background: var(--success-bg); color: var(--success-text); } .decision.no { background: var(--err-bg); color: var(--err-text); }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }
+    #printArea { display: none; }
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      body > *:not(#printArea) { display: none !important; }
+      body { background: #fff; } #printArea { display: block; color: #000; font-size: 12px; }
+      #printArea .phead { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1b365d; padding-bottom: 8px; margin-bottom: 12px; }
+      #printArea h2 { margin: 0 0 2px; color: #1b365d; font-size: 20px; }
+      #printArea .pstatus { text-align: right; font-weight: bold; font-size: 14px; } #printArea .pstatus small { display: block; font-weight: normal; font-size: 11px; }
+      #printArea .pmeta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin-bottom: 12px; }
+      #printArea .pmeta span { display: block; font-size: 10px; color: #555; }
+      #printArea table { font-size: 11px; } #printArea th { background: #eef3f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #printArea td.r { text-align: right; } #printArea tr { page-break-inside: avoid; }
+      #printArea .pdec { padding: 6px 10px; border: 1px solid #999; margin-top: 10px; }
+      #printArea .psigns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; page-break-inside: avoid; }
+      #printArea .psign { text-align: center; } #printArea .psign .line { height: 60px; border-bottom: 1px solid #000; margin: 6px 10px; }
+    }
+
+    .sig { text-align: center; line-height: 1.15; padding-bottom: 3px; }
+    .sig-name { font-family: 'Segoe Script', 'Brush Script MT', 'Snell Roundhand', cursive; font-size: 20px; color: #1d4ed8; }
+    .sig-meta { font-size: 9.5px; color: #047857; font-weight: bold; }
+    .sig.no .sig-meta { color: #b91c1c; } .sig.no .sig-name { color: #b91c1c; }
+    @media print { .sig-name, .sig-meta { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #printArea .psign .line { display: flex; align-items: flex-end; justify-content: center; } #printArea .sig-name { font-size: 18px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Pengajuan Material Haruman Property</h1>
+    <div id="sessionBox" class="session-box hidden">
+      <span id="sessionInfo"></span>
+      <span id="sessionRoleBadge" class="badge"></span>
+      <button class="secondary small" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="globalStatus" class="status-inline"></div>
+
+    <!-- LOGIN VIEW -->
+    <section id="loginView" class="card login-card">
+      <h2 style="margin-top:0;color:var(--navy)">Pengajuan Material Haruman Property</h2>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" type="text" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" style="width:100%">Masuk</button>
+      </form>
+    </section>
+
+    <!-- APP VIEW -->
+    <section id="appView" class="hidden">
+      <div id="tabsBar" class="tabs"></div>
+
+      <!-- TAB 1: SUPER ADMIN - MANAJEMEN USER -->
+      <div id="tab-users" class="card hidden">
+        <h2 style="margin-top:0;color:var(--navy)">Manajemen User (Super Admin)</h2>
+        <form id="userForm" onsubmit="handleSaveUser(event)">
+          <input type="hidden" id="userOriginalUsername" />
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Username</label>
+              <input id="userUsername" type="text" required />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input id="userPassword" type="password" required />
+            </div>
+            <div class="form-group">
+              <label>Nama Lengkap</label>
+              <input id="userNama" type="text" required />
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <select id="userRole" required>
+                <option value="super_admin">super_admin</option>
+                <option value="manager">manager</option>
+                <option value="staff">staff</option>
+                <option value="logistik">logistik</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>No. Telepon (wajib untuk manager)</label>
+              <input id="userTelp" type="text" placeholder="08xxxxxxxxxx" />
+            </div>
+            <div class="form-group">
+              <label>Status Aktif</label>
+              <select id="userStatus">
+                <option value="Aktif">Aktif</option>
+                <option value="Nonaktif">Nonaktif</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions-row">
+            <button type="submit">Simpan User</button>
+            <button type="button" class="secondary" onclick="resetUserForm()">Batal / Reset</button>
+          </div>
+        </form>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Password</th>
+              <th>Nama</th>
+              <th>No. Telepon</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- TAB 2: MANAGER - MASTER KODE BARANG -->
+      <div id="tab-items" class="card hidden">
+        <h2 style="margin-top:0;color:var(--navy)">Master Kode Barang (Manager)</h2>
+        <form id="itemForm" onsubmit="handleSaveItem(event)">
+          <input type="hidden" id="itemOriginalKode" />
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Kode Barang</label>
+              <input id="itemKode" type="text" placeholder="Contoh: A.1" required />
+            </div>
+            <div class="form-group">
+              <label>Nama Barang</label>
+              <input id="itemNama" type="text" placeholder="Contoh: Besi 6" required />
+            </div>
+            <div class="form-group">
+              <label>Kategori</label>
+              <input id="itemKategori" type="text" placeholder="Contoh: Material Besi" required />
+            </div>
+            <div class="form-group">
+              <label>Satuan</label>
+              <input id="itemSatuan" type="text" placeholder="Contoh: Batang" required />
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="itemStatus">
+                <option value="Aktif">Aktif</option>
+                <option value="Nonaktif">Nonaktif</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions-row">
+            <button type="submit">Simpan Kode Barang</button>
+            <button type="button" class="secondary" onclick="resetItemForm()">Batal / Reset</button>
+          </div>
+        </form>
+
+        <div class="form-group" style="max-width:320px;margin-top:14px">
+          <input id="itemSearch" type="text" placeholder="Cari kode, nama, atau kategori..." oninput="renderItemsTable()" />
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Nama Barang</th>
+              <th>Kategori</th>
+              <th>Satuan</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="itemsTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- TAB 3: MANAGER - LOKASI PENGIRIMAN -->
+      <div id="tab-locations" class="card hidden">
+        <h2 style="margin-top:0;color:var(--navy)">Lokasi Pengiriman (Manager)</h2>
+        <form id="locationForm" onsubmit="handleSaveLocation(event)">
+          <input type="hidden" id="locOriginalId" />
+          <div class="grid-2">
+            <div class="form-group">
+              <label>ID Lokasi</label>
+              <input id="locId" type="text" placeholder="Contoh: LOK-03" required />
+            </div>
+            <div class="form-group">
+              <label>Nama Lokasi</label>
+              <input id="locNama" type="text" placeholder="Nama Gudang / Proyek" required />
+            </div>
+            <div class="form-group">
+              <label>Nama Proyek</label>
+              <input id="locProyek" type="text" placeholder="Proyek yang dikerjakan di lokasi ini" required />
+            </div>
+            <div class="form-group">
+              <label>Alamat</label>
+              <input id="locAlamat" type="text" placeholder="Alamat lengkap pengiriman" />
+            </div>
+            <div class="form-group">
+              <label>PIC</label>
+              <input id="locPic" type="text" placeholder="Penanggung jawab lokasi" />
+            </div>
+            <div class="form-group">
+              <label>No. Telepon</label>
+              <input id="locTelp" type="text" placeholder="08xxxxxxxxxx" />
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="locStatus">
+                <option value="Aktif">Aktif</option>
+                <option value="Nonaktif">Nonaktif</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions-row">
+            <button type="submit">Simpan Lokasi</button>
+            <button type="button" class="secondary" onclick="resetLocationForm()">Batal / Reset</button>
+          </div>
+        </form>
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID Lokasi</th>
+              <th>Nama Lokasi</th>
+              <th>Nama Proyek</th>
+              <th>Alamat</th>
+              <th>PIC</th>
+              <th>No. Telepon</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="locationsTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- TAB 4: MANAGER - PERSETUJUAN PENGAJUAN -->
+      <div id="tab-history" class="card hidden">
+        <h2 style="margin-top:0;color:var(--navy)">Persetujuan Pengajuan Material (Manager)</h2>
+        <div id="histStats" class="stats"></div>
+        <div class="grid-2" style="margin-bottom:8px">
+          <div class="form-group">
+            <label>Cari No. Order / Proyek / Supplier / Pengaju</label>
+            <input id="histSearch" type="text" placeholder="Ketik kata kunci..." oninput="renderRequestTable('hist')" />
+          </div>
+          <div class="form-group">
+            <label>Filter Status</label>
+            <select id="histStatus" onchange="renderRequestTable('hist')">
+              <option value="">Semua Status</option><option>Diajukan</option><option>Disetujui</option><option>Ditolak</option><option>Selesai</option>
+            </select>
+          </div>
+        </div>
+        <div class="toolbar">
+          <span id="histCount" class="muted"></span>
+          <button type="button" class="secondary small" onclick="exportList('hist')">Unduh CSV (sesuai filter)</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ID Pengajuan</th><th>No. Order</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th>Item</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="histBody"></tbody>
+        </table></div>
+      </div>
+
+            <!-- TAB 5: STAFF - FORM PENGAJUAN MATERIAL (TANPA HARGA) -->
+      <div id="tab-request" class="card hidden">
+        <h2 style="margin-top:0;color:var(--navy)">Form Pengajuan Material (Staff)</h2>
+        <form id="requestForm" onsubmit="handleSubmitRequest(event)">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Lokasi Pengiriman</label>
+              <select id="reqLokasiSelect" onchange="handleLocationSelectChange()" required></select>
+            </div>
+            <div class="form-group">
+              <label>Nama Proyek (sesuai lokasi)</label>
+              <input id="reqProyek" type="text" readonly placeholder="Terisi otomatis dari lokasi" />
+            </div>
+            <div class="form-group">
+              <label>No. Order (otomatis per lokasi)</label>
+              <input id="reqNoOrder" type="text" readonly placeholder="Pilih lokasi dulu" />
+            </div>
+            <div class="form-group">
+              <label>Tanggal Pengajuan (hari ini)</label>
+              <input id="reqTanggal" type="date" readonly />
+            </div>
+            <div class="form-group">
+              <label>Supplier</label>
+              <input id="reqSupplier" type="text" placeholder="Nama supplier" />
+            </div>
+            <div class="form-group">
+              <label>TOP (Term of Payment)</label>
+              <input id="reqTop" type="text" placeholder="Contoh: Cash / Tempo 14 Hari" />
+            </div>
+            <div class="form-group">
+              <label>Bill To (Manager)</label>
+              <select id="reqManager" onchange="handleManagerChange()" required></select>
+            </div>
+            <div class="form-group">
+              <label>No. Telepon Manager</label>
+              <input id="reqTelp" type="text" readonly placeholder="Terisi otomatis dari data manager" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Catatan Tambahan</label>
+            <textarea id="reqCatatan" rows="2" placeholder="Catatan lapangan (opsional)"></textarea>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width:45px">No</th>
+                <th style="width:160px">Kode Barang</th>
+                <th>Nama Barang</th>
+                <th>Kategori</th>
+                <th>Spesifikasi</th>
+                <th style="width:100px">Jumlah</th>
+                <th style="width:95px">Satuan</th>
+                <th style="width:65px">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="requestRowsBody"></tbody>
+          </table>
+
+          <div class="actions-row">
+            <button type="button" class="secondary" onclick="addRequestRow()">+ Tambah Baris Item</button>
+            <button type="submit">Kirim Pengajuan</button>
+            <button type="button" class="secondary" onclick="draftCsv()">Unduh CSV</button>
+            <button type="button" class="secondary" onclick="draftPrint()">Cetak / PDF</button>
+            <button type="button" class="secondary" onclick="resetRequestForm()">Bersihkan Form</button>
+          </div>
+
+          <!-- ALUR PENGAJUAN / PENGESAHAN -->
+          <div style="margin-top:18px">
+            <label style="margin-bottom:8px">Alur Pengesahan Pengajuan</label>
+            <div class="grid-3">
+              <div class="sign-box">
+                <div class="sign-role">Diajukan oleh Staff</div>
+                <div class="sign-space"></div>
+                <div id="signStaffName" style="font-size:13px;font-weight:bold">-</div>
+              </div>
+              <div class="sign-box">
+                <div class="sign-role">Diperiksa oleh Logistik</div>
+                <div class="sign-space"></div>
+                <div class="form-group" style="margin:0">
+                  <input id="reqDiperiksaOleh" type="text" placeholder="Nama / Bagian Logistik" />
+                </div>
+              </div>
+              <div class="sign-box">
+                <div class="sign-role">Disetujui oleh Manager</div>
+                <div class="sign-space"></div>
+                <div class="form-group" style="margin:0">
+                  <input id="reqDisetujuiOleh" type="text" readonly placeholder="Terisi dari Bill To" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 7: LOGISTIK -->
+      <div id="tab-logistik" class="card hidden">
+        <h2 style="margin-top:0;color:var(--navy)">Konfirmasi Kedatangan Barang (Logistik)</h2>
+        
+        <div class="grid-2" style="margin-bottom:8px">
+          <div class="form-group">
+            <label>Cari No. Order / Proyek / Supplier / Pengaju</label>
+            <input id="logSearch" type="text" placeholder="Ketik kata kunci..." oninput="renderRequestTable('log')" />
+          </div>
+          <div class="form-group">
+            <label>Filter Status</label>
+            <select id="logStatus" onchange="renderRequestTable('log')">
+              <option value="">Semua Status</option><option>Diajukan</option><option>Disetujui</option><option>Ditolak</option><option>Selesai</option>
+            </select>
+          </div>
+        </div>
+        <div class="toolbar">
+          <span id="logCount" class="muted"></span>
+          <button type="button" class="secondary small" onclick="exportList('log')">Unduh CSV (sesuai filter)</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ID Pengajuan</th><th>No. Order</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th>Item</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table></div>
+      </div>
+
+      <!-- TAB 6: STAFF - PENGAJUAN SAYA -->
+      <div id="tab-myrequests" class="card hidden">
+        <h2 style="margin-top:0;color:var(--navy)">Pengajuan Saya (Staff)</h2>
+        
+        <div class="grid-2" style="margin-bottom:8px">
+          <div class="form-group">
+            <label>Cari No. Order / Proyek / Supplier / Pengaju</label>
+            <input id="mineSearch" type="text" placeholder="Ketik kata kunci..." oninput="renderRequestTable('mine')" />
+          </div>
+          <div class="form-group">
+            <label>Filter Status</label>
+            <select id="mineStatus" onchange="renderRequestTable('mine')">
+              <option value="">Semua Status</option><option>Diajukan</option><option>Disetujui</option><option>Ditolak</option><option>Selesai</option>
+            </select>
+          </div>
+        </div>
+        <div class="toolbar">
+          <span id="mineCount" class="muted"></span>
+          <button type="button" class="secondary small" onclick="exportList('mine')">Unduh CSV (sesuai filter)</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ID Pengajuan</th><th>No. Order</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th>Item</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="mineBody"></tbody>
+        </table></div>
+      </div>
+
+      </section>
+  </div>
+
+  <!-- MODAL DETAIL PENGAJUAN -->
+  <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this)closeDetailModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="detailTitle" style="margin:0;color:var(--navy)">Detail Pengajuan</h3>
+        <button class="secondary small" onclick="closeDetailModal()">Tutup</button>
+      </div>
+      <div id="detailMeta" style="margin:12px 0;font-size:13px"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Kode</th>
+            <th>Nama Barang</th>
+            <th>Kategori</th>
+            <th>Spesifikasi</th>
+            <th>Jumlah</th>
+            <th>Satuan</th>
+          </tr>
+        </thead>
+        <tbody id="detailItemsBody"></tbody>
+      </table>
+      <div id="detailApproval" class="grid-3" style="margin-top:16px"></div>
+      <div id="detailDecision"></div>
+      <div id="detailActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
+
+  <script>
+    /* ===== Adapter: meniru google.script.run agar kode lama tetap jalan di GitHub Pages ===== */
+    // GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwuD2-WZLvG7RGyDH48LtBtj-gi79nDvAKVONhi8OpjrElUpqTDlBKcOwNBPv1-6R_h/exec';
+
+    (function () {
+      function makeRunner(onOk, onFail) {
+        return new Proxy({}, {
+          get(_, prop) {
+            if (prop === 'withSuccessHandler') return fn => makeRunner(fn, onFail);
+            if (prop === 'withFailureHandler') return fn => makeRunner(onOk, fn);
+            return (...args) => {
+              if (!API_URL || API_URL.indexOf('GANTI_') === 0) {
+                if (onFail) onFail(new Error('API_URL belum diisi di index.html.'));
+                return;
+              }
+              fetch(API_URL, {
+                method: 'POST',
+                // text/plain menghindari preflight CORS yang tidak didukung Apps Script
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ fn: String(prop), args })
+              })
+                .then(r => r.json())
+                .then(res => {
+                  if (res && res.ok) { if (onOk) onOk(res.result); }
+                  else if (onFail) onFail(new Error((res && res.error) || 'Terjadi kesalahan server.'));
+                })
+                .catch(err => { if (onFail) onFail(new Error('Gagal terhubung ke server: ' + err.message)); });
+            };
+          }
+        });
+      }
+      window.google = { script: { run: makeRunner(null, null) } };
+    })();
+  </script>
+  <script>
+    const TAB_IDS = ['tab-users', 'tab-items', 'tab-locations', 'tab-history', 'tab-request', 'tab-myrequests', 'tab-logistik'];
+    const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const esc = escapeHtml;
+    let currentUser = null;
+    let masterItems = [];
+    let locationsList = [];
+    let historyList = [];
+    let usersList = [];
+    const revealedPasswords = new Set();
+
+    function showStatus(msg, isError) {
+      const el = document.getElementById('globalStatus');
+      el.textContent = msg;
+      el.className = 'status-inline ' + (isError ? 'err' : 'ok');
+      clearTimeout(showStatus.t);
+      showStatus.t = setTimeout(clearStatus, isError ? 8000 : 4500);
+    }
+
+    function clearStatus() {
+      const el = document.getElementById('globalStatus');
+      el.className = 'status-inline';
+      el.textContent = '';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      clearStatus();
+      const u = document.getElementById('loginUsername').value.trim();
+      const p = document.getElementById('loginPassword').value;
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || !res.ok) {
+            showStatus((res && res.message) || 'Login gagal.', true);
+            return;
+          }
+          currentUser = res.user;
+          document.getElementById('loginView').classList.add('hidden');
+          document.getElementById('appView').classList.remove('hidden');
+          document.getElementById('sessionBox').classList.remove('hidden');
+          document.getElementById('sessionInfo').textContent = `${currentUser.nama} (${currentUser.username})`;
+          document.getElementById('sessionRoleBadge').textContent = currentUser.role;
+          setupRoleWorkspace();
+        })
+        .withFailureHandler(err => showStatus(err.message || 'Terjadi kesalahan saat login.', true))
+        .loginUser(u, p);
+    }
+
+    function logout() {
+      currentUser = null;
+      revealedPasswords.clear();
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('sessionBox').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      clearStatus();
+    }
+
+    function setupRoleWorkspace() {
+      const tabsBar = document.getElementById('tabsBar');
+      tabsBar.innerHTML = '';
+      TAB_IDS.forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+
+      if (currentUser.role === 'super_admin') {
+        addTabButton('tab-users', 'Manajemen User', true);
+        loadUsers();
+      } else if (currentUser.role === 'manager') {
+        addTabButton('tab-items', 'Master Kode Barang', true);
+        addTabButton('tab-locations', 'Lokasi Pengiriman', false);
+        addTabButton('tab-history', 'Riwayat Pengajuan', false);
+        loadMasterItems();
+        loadLocations();
+        loadHistory();
+      } else if (currentUser.role === 'logistik') {
+        addTabButton('tab-logistik', 'Konfirmasi Kedatangan', true);
+        loadLogistics();
+      } else if (currentUser.role === 'staff') {
+        addTabButton('tab-request', 'Form Pengajuan Material', true);
+        addTabButton('tab-myrequests', 'Pengajuan Saya', false);
+        document.getElementById('reqTanggal').value = todayStr();
+        document.getElementById('signStaffName').textContent = `${currentUser.nama} (Staff)`;
+        loadMasterItemsForStaff();
+        loadLocationsForStaff();
+        loadManagersForStaff();
+        initRequestRows();
+      }
+    }
+
+    function addTabButton(tabId, label, isActive) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab-btn' + (isActive ? ' active' : '');
+      btn.textContent = label;
+      btn.onclick = () => switchTab(tabId, btn);
+      document.getElementById('tabsBar').appendChild(btn);
+      if (isActive) {
+        document.getElementById(tabId).classList.remove('hidden');
+      }
+    }
+
+    function switchTab(tabId, btnEl) {
+      clearStatus();
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      TAB_IDS.forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== tabId);
+      });
+      if (tabId === 'tab-history') loadHistory();
+      if (tabId === 'tab-myrequests') loadMyRequests();
+      if (tabId === 'tab-locations') loadLocations();
+      if (tabId === 'tab-items') loadMasterItems();
+    }
+
+    /* ========== SUPER ADMIN ========== */
+    function loadUsers() {
+      google.script.run
+        .withSuccessHandler(rows => {
+          usersList = rows || [];
+          renderUsersTable();
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .getUsersList(currentUser.username);
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('usersTableBody');
+      tbody.innerHTML = '';
+      usersList.forEach(u => {
+        const isShown = revealedPasswords.has(u.username);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(u.username)}</td>
+          <td>${isShown ? escapeHtml(u.password) : '••••••••'} <button type="button" class="secondary small" onclick="togglePwd('${escapeJs(u.username)}')">${isShown ? 'Hide' : 'Show'}</button></td>
+          <td>${escapeHtml(u.nama)}</td>
+          <td>${escapeHtml(u.noTelepon || '-')}</td>
+          <td>${escapeHtml(u.role)}</td>
+          <td>${escapeHtml(u.statusAktif)}</td>
+          <td>
+            <button type="button" class="secondary small" onclick="editUser('${escapeJs(u.username)}')">Edit</button>
+            <button type="button" class="danger small" onclick="removeUser('${escapeJs(u.username)}')">Hapus</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function togglePwd(uname) {
+      if (revealedPasswords.has(uname)) revealedPasswords.delete(uname);
+      else revealedPasswords.add(uname);
+      renderUsersTable();
+    }
+
+    function editUser(uname) {
+      const u = usersList.find(x => x.username === uname);
+      if (!u) return;
+      document.getElementById('userOriginalUsername').value = u.username;
+      document.getElementById('userUsername').value = u.username;
+      document.getElementById('userPassword').value = u.password;
+      document.getElementById('userNama').value = u.nama;
+      document.getElementById('userTelp').value = u.noTelepon || '';
+      document.getElementById('userRole').value = u.role;
+      document.getElementById('userStatus').value = u.statusAktif || 'Aktif';
+    }
+
+    function resetUserForm() {
+      document.getElementById('userForm').reset();
+      document.getElementById('userOriginalUsername').value = '';
+    }
+
+    function handleSaveUser(e) {
+      e.preventDefault();
+      const payload = {
+        originalUsername: document.getElementById('userOriginalUsername').value,
+        username: document.getElementById('userUsername').value,
+        password: document.getElementById('userPassword').value,
+        nama: document.getElementById('userNama').value,
+        noTelepon: document.getElementById('userTelp').value,
+        role: document.getElementById('userRole').value,
+        statusAktif: document.getElementById('userStatus').value
+      };
+      google.script.run
+        .withSuccessHandler(res => {
+          showStatus(res.message, false);
+          resetUserForm();
+          loadUsers();
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .saveUser(currentUser.username, payload);
+    }
+
+    function removeUser(uname) {
+      if (!confirm('Hapus user ini? Tindakan tidak dapat dibatalkan.')) return;
+      google.script.run
+        .withSuccessHandler(res => {
+          showStatus(res.message, false);
+          loadUsers();
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .deleteUser(currentUser.username, uname);
+    }
+
+    /* ========== MASTER KODE BARANG ========== */
+    function loadMasterItems() {
+      google.script.run
+        .withSuccessHandler(rows => {
+          masterItems = rows || [];
+          renderItemsTable();
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .getMasterItems();
+    }
+
+    function renderItemsTable() {
+      const q = (document.getElementById('itemSearch').value || '').toLowerCase();
+      const tbody = document.getElementById('itemsTableBody');
+      tbody.innerHTML = '';
+      masterItems
+        .filter(it => !q || `${it.kodeBarang} ${it.namaBarang} ${it.kategori}`.toLowerCase().includes(q))
+        .forEach(it => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(it.kodeBarang)}</strong></td>
+            <td>${escapeHtml(it.namaBarang)}</td>
+            <td>${escapeHtml(it.kategori)}</td>
+            <td>${escapeHtml(it.satuan)}</td>
+            <td>${escapeHtml(it.statusAktif)}</td>
+            <td>
+              <button type="button" class="secondary small" onclick="editItem('${escapeJs(it.kodeBarang)}')">Edit</button>
+              <button type="button" class="danger small" onclick="removeItem('${escapeJs(it.kodeBarang)}')">Hapus</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    function editItem(kode) {
+      const it = masterItems.find(x => x.kodeBarang === kode);
+      if (!it) return;
+      document.getElementById('itemOriginalKode').value = it.kodeBarang;
+      document.getElementById('itemKode').value = it.kodeBarang;
+      document.getElementById('itemNama').value = it.namaBarang;
+      document.getElementById('itemKategori').value = it.kategori;
+      document.getElementById('itemSatuan').value = it.satuan;
+      document.getElementById('itemStatus').value = it.statusAktif || 'Aktif';
+    }
+
+    function resetItemForm() {
+      document.getElementById('itemForm').reset();
+      document.getElementById('itemOriginalKode').value = '';
+    }
+
+    function handleSaveItem(e) {
+      e.preventDefault();
+      const payload = {
+        originalKode: document.getElementById('itemOriginalKode').value,
+        kodeBarang: document.getElementById('itemKode').value,
+        namaBarang: document.getElementById('itemNama').value,
+        kategori: document.getElementById('itemKategori').value,
+        satuan: document.getElementById('itemSatuan').value,
+        statusAktif: document.getElementById('itemStatus').value
+      };
+      google.script.run
+        .withSuccessHandler(res => {
+          showStatus(res.message, false);
+          resetItemForm();
+          loadMasterItems();
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .saveMasterItem(currentUser.username, payload);
+    }
+
+    function removeItem(kode) {
+      if (!confirm('Hapus kode barang ini? Tindakan tidak dapat dibatalkan.')) return;
+      google.script.run
+        .withSuccessHandler(res => {
+          showStatus(res.message, false);
+          loadMasterItems();
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .deleteMasterItem(currentUser.username, kode);
+    }
+
+    /* ========== LOKASI PENGIRIMAN ========== */
+    function loadLocations() {
+      google.script.run
+        .withSuccessHandler(rows => {
+          locationsList = rows || [];
+          renderLocationsTable();
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .getLocations();
+    }
+
+    function renderLocationsTable() {
+      const tbody = document.getElementById('locationsTableBody');
+      tbody.innerHTML = '';
+      locationsList.forEach(loc => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(loc.idLokasi)}</td>
+          <td><strong>${escapeHtml(loc.namaLokasi)}</strong></td>
+          <td>${escapeHtml(loc.namaProyek || '-')}</td>
+          <td>${escapeHtml(loc.alamat)}</td>
+          <td>${escapeHtml(loc.pic)}</td>
+          <td>${escapeHtml(loc.noTelepon)}</td>
+          <td>${escapeHtml(loc.statusAktif)}</td>
+          <td>
+            <button type="button" class="secondary small" onclick="editLocation('${escapeJs(loc.idLokasi)}')">Edit</button>
+            <button type="button" class="danger small" onclick="removeLocation('${escapeJs(loc.idLokasi)}')">Hapus</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function editLocation(idLoc) {
+      const loc = locationsList.find(x => x.idLokasi === idLoc);
+      if (!loc) return;
+      document.getElementById('locOriginalId').value = loc.idLokasi;
+      document.getElementById('locId').value = loc.idLokasi;
+      document.getElementById('locNama').value = loc.namaLokasi;
+      document.getElementById('locProyek').value = loc.namaProyek || '';
+      document.getElementById('locAlamat').value = loc.alamat;
+      document.getElementById('locPic').value = loc.pic;
+      document.getElementById('locTelp').value = loc.noTelepon;
+      document.getElementById('locStatus').value = loc.statusAktif || 'Aktif';
+    }
+
+    function resetLocationForm() {
+      document.getElementById('locationForm').reset();
+      document.getElementById('locOriginalId').value = '';
+    }
+
+    function handleSaveLocation(e) {
+      e.preventDefault();
+      const payload = {
+        originalId: document.getElementById('locOriginalId').value,
+        idLokasi: document.getElementById('locId').value,
+        namaLokasi: document.getElementById('locNama').value,
+        namaProyek: document.getElementById('locProyek').value,
+        alamat: document.getElementById('locAlamat').value,
+        pic: document.getElementById('locPic').value,
+        noTelepon: document.getElementById('locTelp').value,
+        statusAktif: document.getElementById('locStatus').value
+      };
+      google.script.run
+        .withSuccessHandler(res => {
+          showStatus(res.message, false);
+          resetLocationForm();
+          loadLocations();
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .saveLocation(currentUser.username, payload);
+    }
+
+    function removeLocation(idLoc) {
+      if (!confirm('Hapus lokasi ini? Tindakan tidak dapat dibatalkan.')) return;
+      google.script.run
+        .withSuccessHandler(res => {
+          showStatus(res.message, false);
+          loadLocations();
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .deleteLocation(currentUser.username, idLoc);
+    }
+
+    /* ========== RIWAYAT, PERSETUJUAN, CSV & CETAK ========== */
+    let myList = [];
+    let logList = [];
+    let currentDetail = null;
+    const STATUSES = ['Diajukan', 'Disetujui', 'Ditolak', 'Selesai'];
+    const chip = st => `<span class="chip ${esc(st)}">${esc(st)}</span>`;
+    const listOf = p => (p === 'mine' ? myList : p === 'log' ? logList : historyList);
+
+    function loadHistory() {
+      google.script.run
+        .withSuccessHandler(rows => { historyList = rows || []; renderStats(); renderRequestTable('hist'); })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .getRequestHistory(currentUser.username);
+    }
+
+    function loadLogistics() {
+      google.script.run
+        .withSuccessHandler(rows => { logList = rows || []; renderRequestTable('log'); })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .getLogisticsRequests(currentUser.username);
+    }
+
+    function loadMyRequests(openId) {
+      google.script.run
+        .withSuccessHandler(rows => { myList = rows || []; renderRequestTable('mine'); if (openId) openDetail(openId, 'mine'); })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .getMyRequests(currentUser.username);
+    }
+
+    function renderStats() {
+      document.getElementById('histStats').innerHTML = STATUSES.map(st =>
+        `<button type="button" class="stat ${st}" onclick="toggleHistFilter('${st}')"><b>${historyList.filter(h => h.statusPengajuan === st).length}</b><span>${st}</span></button>`
+      ).join('');
+    }
+
+    function toggleHistFilter(st) {
+      const el = document.getElementById('histStatus');
+      el.value = el.value === st ? '' : st;
+      renderRequestTable('hist');
+    }
+
+    function filteredRequests(p) {
+      const q = (document.getElementById(p + 'Search').value || '').toLowerCase();
+      const st = document.getElementById(p + 'Status').value;
+      return listOf(p).filter(h =>
+        (!st || h.statusPengajuan === st) &&
+        (!q || [h.idPengajuan, h.noOrder, h.proyek, h.supplier, h.lokasiPengiriman, h.diajukanOleh].join(' ').toLowerCase().includes(q)));
+    }
+
+    function renderRequestTable(p) {
+      const rows = filteredRequests(p);
+      document.getElementById(p + 'Count').textContent = rows.length + ' pengajuan';
+      document.getElementById(p + 'Body').innerHTML = rows.length ? rows.map(h => {
+        const review = (p === 'hist' && h.statusPengajuan === 'Diajukan') || (p === 'log' && h.statusPengajuan === 'Disetujui');
+        const id = escapeJs(h.idPengajuan);
+        return `<tr>
+          <td>${esc(h.idPengajuan)}</td><td>${esc(h.noOrder)}</td><td>${esc(h.tanggalPengajuan)}</td>
+          <td>${esc(h.proyek)}</td><td>${esc(h.supplier)}</td><td>${esc(h.totalItem)} item</td>
+          <td>${chip(h.statusPengajuan)}</td>
+          <td style="white-space:nowrap">
+            <button type="button" class="${review ? '' : 'secondary '}small" onclick="openDetail('${id}','${p}')">${review ? (p === 'log' ? 'Konfirmasi' : 'Tinjau') : 'Detail'}</button>
+            <button type="button" class="secondary small" onclick="downloadCsv([findReq('${id}','${p}')], csvName(findReq('${id}','${p}')))">CSV</button>
+            <button type="button" class="secondary small" onclick="printDoc(findReq('${id}','${p}'))">PDF</button>
+          </td></tr>`;
+      }).join('') : '<tr><td colspan="8" class="empty">Belum ada pengajuan yang cocok.</td></tr>';
+    }
+
+    function findReq(id, p) { return listOf(p).find(x => x.idPengajuan === id); }
+
+    function exportList(p) {
+      downloadCsv(filteredRequests(p), 'pengajuan-material-' + todayStr() + '.csv');
+    }
+
+    // Tanda tangan digital muncul otomatis setelah masing-masing pihak berinteraksi dengan form.
+    function signRoles(d) {
+      const st = d.statusPengajuan;
+      const draft = st === 'Draft';
+      const staffSig = !draft && d.waktuSimpan ? { at: d.waktuSimpan, label: 'Diajukan' } : null;
+      const logSig = d.waktuKonfirmasi ? { at: d.waktuKonfirmasi, label: 'Dikonfirmasi' } : null;
+      const mgrSig = d.waktuKeputusan ? { at: d.waktuKeputusan, label: st === 'Ditolak' ? 'Ditolak' : 'Disetujui', no: st === 'Ditolak' } : null;
+      const third = st === 'Ditolak' ? ['Ditolak oleh Manager', d.diputuskanOleh || '-']
+        : (st === 'Diajukan' || draft) ? ['Menunggu persetujuan Manager', d.disetujuiOleh || 'Manager']
+        : ['Disetujui oleh Manager', d.diputuskanOleh || d.disetujuiOleh || 'Manager'];
+      return [
+        ['Diajukan oleh Staff', d.diajukanOleh || '-', staffSig],
+        ['Diperiksa oleh Logistik', d.konfirmasiOleh || d.diperiksaOleh || 'Logistik', logSig],
+        third.concat([mgrSig])
+      ];
+    }
+
+    function sigHtml(g, name) {
+      if (!g) return '';
+      return `<div class="sig ${g.no ? 'no' : ''}"><div class="sig-name">${esc(String(name).replace(/\s*\((Staff|Manager|Logistik)\)$/, ''))}</div><div class="sig-meta">✔ ${esc(g.label)} · ${esc(g.at)}</div></div>`;
+    }
+
+    function openDetail(id, p) {
+      const h = findReq(id, p);
+      if (!h) return;
+      currentDetail = h;
+      const mgr = currentUser.role === 'manager';
+      document.getElementById('detailTitle').textContent = `Detail Pengajuan — ${h.idPengajuan}`;
+      document.getElementById('detailMeta').innerHTML = `
+        <strong>No. Order:</strong> ${esc(h.noOrder)} | <strong>Tanggal:</strong> ${esc(h.tanggalPengajuan)} | <strong>Proyek:</strong> ${esc(h.proyek)}<br/>
+        <strong>Supplier:</strong> ${esc(h.supplier || '-')} | <strong>Lokasi Pengiriman:</strong> ${esc(h.lokasiPengiriman || '-')} | <strong>Status:</strong> ${chip(h.statusPengajuan)}<br/>
+        <strong>Catatan:</strong> ${esc(h.catatan || '-')}`;
+      document.getElementById('detailItemsBody').innerHTML = (h.items || []).map((it, i) =>
+        `<tr><td>${i + 1}</td><td>${esc(it.kodeBarang)}</td><td>${esc(it.namaBarang)}</td><td>${esc(it.kategori)}</td><td>${esc(it.spesifikasi || '-')}</td><td>${esc(it.jumlah)}</td><td>${esc(it.satuan)}</td></tr>`).join('');
+      document.getElementById('detailApproval').innerHTML = signRoles(h).map(([r, n, g]) =>
+        `<div class="sign-box"><div class="sign-role">${esc(r)}</div><div class="sign-space">${sigHtml(g, n)}</div><div style="font-size:13px;font-weight:bold">${esc(n)}</div></div>`).join('');
+
+      let box = h.waktuKeputusan
+        ? `<div class="decision ${h.statusPengajuan === 'Ditolak' ? 'no' : 'ok'}"><b>${esc(h.statusPengajuan)}</b> oleh ${esc(h.diputuskanOleh)} · ${esc(h.waktuKeputusan)}${h.alasanKeputusan ? '<br/>' + esc(h.alasanKeputusan) : ''}</div>` : '';
+      if (h.waktuKonfirmasi) box += `<div class="decision ok"><b>Barang diterima</b> · ${esc(h.konfirmasiOleh)} · ${esc(h.waktuKonfirmasi)}<br/>${esc(h.keteranganKedatangan)}</div>`;
+      let btns = `<button type="button" class="secondary" onclick="downloadCsv([currentDetail], csvName(currentDetail))">Unduh CSV</button>
+        <button type="button" class="secondary" onclick="printDoc(currentDetail)">Cetak / PDF</button>`;
+      if (mgr && h.statusPengajuan === 'Diajukan') {
+        box += '<div class="form-group" style="margin-top:12px"><label for="decisionNote">Catatan keputusan (wajib jika menolak)</label><textarea id="decisionNote" rows="2" placeholder="Contoh: stok masih tersedia di gudang"></textarea></div>';
+        btns += `<button type="button" class="danger" onclick="submitDecision('Ditolak')">Tolak</button>
+          <button type="button" class="success" onclick="submitDecision('Disetujui')">Setujui</button>`;
+      }
+      if (currentUser.role === 'logistik' && h.statusPengajuan === 'Disetujui') {
+        box += '<div class="form-group" style="margin-top:12px"><label for="arrivalNote">Keterangan kedatangan (wajib)</label><textarea id="arrivalNote" rows="2" placeholder="Contoh: Diterima lengkap, 1 sak semen sobek"></textarea></div>';
+        btns += '<button type="button" class="success" onclick="submitArrival()">Konfirmasi barang diterima</button>';
+      }
+      document.getElementById('detailDecision').innerHTML = box;
+      document.getElementById('detailActions').innerHTML = btns;
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.remove('open');
+    }
+
+    function lockActions(lock) {
+      document.querySelectorAll('#detailActions button').forEach(b => { b.disabled = lock; });
+    }
+
+    function submitDecision(decision) {
+      const d = currentDetail;
+      const note = (document.getElementById('decisionNote').value || '').trim();
+      if (decision === 'Ditolak' && !note) {
+        showStatus('Tulis alasan penolakan terlebih dahulu.', true);
+        document.getElementById('decisionNote').focus();
+        return;
+      }
+      if (!confirm(`${decision === 'Disetujui' ? 'Setujui' : 'Tolak'} pengajuan ${d.idPengajuan}?`)) return;
+      lockActions(true);
+      google.script.run
+        .withSuccessHandler(res => { showStatus(res.message, false); closeDetailModal(); loadHistory(); })
+        .withFailureHandler(err => { lockActions(false); showStatus(err.message, true); })
+        .decideRequest(currentUser.username, d.idPengajuan, decision, note);
+    }
+
+    function submitArrival() {
+      const note = (document.getElementById('arrivalNote').value || '').trim();
+      if (!note) {
+        showStatus('Isi keterangan kedatangan terlebih dahulu.', true);
+        document.getElementById('arrivalNote').focus();
+        return;
+      }
+      if (!confirm('Konfirmasi barang untuk ' + currentDetail.idPengajuan + ' sudah diterima?')) return;
+      lockActions(true);
+      google.script.run
+        .withSuccessHandler(res => { showStatus(res.message, false); closeDetailModal(); loadLogistics(); })
+        .withFailureHandler(err => { lockActions(false); showStatus(err.message, true); })
+        .confirmArrival(currentUser.username, currentDetail.idPengajuan, note);
+    }
+
+    function csvCell(v) {
+      let t = String(v == null ? '' : v);
+      if (/^[=+\-@]/.test(t)) t = "'" + t;
+      return '"' + t.replace(/"/g, '""') + '"';
+    }
+
+    function csvName(d) {
+      return ('pengajuan-' + (d.noOrder || d.idPengajuan)).replace(/[^\w.-]+/g, '_') + '.csv';
+    }
+
+    function downloadCsv(docs, name) {
+      const head = ['ID Pengajuan', 'No. Order', 'Tanggal', 'Proyek', 'Supplier', 'Bill To', 'TOP', 'No. Telepon', 'Lokasi Pengiriman', 'Status',
+        'Diajukan Oleh', 'Diperiksa Oleh', 'Disetujui Oleh', 'Alasan Keputusan', 'Catatan', 'Konfirmasi Kedatangan', 'Keterangan Kedatangan', 'No', 'Kode Barang', 'Nama Barang', 'Kategori', 'Spesifikasi', 'Jumlah', 'Satuan'];
+      const lines = [head.map(csvCell).join(',')];
+      docs.filter(Boolean).forEach(d => {
+        const base = [d.idPengajuan, d.noOrder, d.tanggalPengajuan, d.proyek, d.supplier, d.billTo, d.top, d.noTelepon, d.lokasiPengiriman,
+          d.statusPengajuan, d.diajukanOleh, d.diperiksaOleh, d.disetujuiOleh, d.alasanKeputusan, d.catatan,
+          d.konfirmasiOleh ? d.konfirmasiOleh + ' (' + d.waktuKonfirmasi + ')' : '', d.keteranganKedatangan];
+        (d.items || []).forEach((it, i) => lines.push(base.concat([i + 1, it.kodeBarang, it.namaBarang, it.kategori, it.spesifikasi, it.jumlah, it.satuan]).map(csvCell).join(',')));
+      });
+      if (lines.length === 1) { showStatus('Tidak ada data untuk diunduh.', true); return; }
+      const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showStatus('File ' + name + ' diunduh.', false);
+    }
+
+    // Membuka dialog cetak browser; pilih "Simpan sebagai PDF" untuk menyimpan.
+    function printDoc(d) {
+      if (!d) return;
+      const rows = (d.items || []).map((it, i) =>
+        `<tr><td>${i + 1}</td><td>${esc(it.kodeBarang)}</td><td>${esc(it.namaBarang)}</td><td>${esc(it.kategori)}</td><td>${esc(it.spesifikasi || '-')}</td><td class="r">${esc(it.jumlah)}</td><td>${esc(it.satuan)}</td></tr>`).join('');
+      const meta = [['No. Order', d.noOrder], ['Tanggal', d.tanggalPengajuan], ['Proyek', d.proyek], ['Supplier', d.supplier],
+        ['Bill To', d.billTo], ['TOP', d.top], ['No. Telepon', d.noTelepon], ['Lokasi Pengiriman', d.lokasiPengiriman]]
+        .map(([k, v]) => `<div><span>${k}</span><b>${esc(v || '-')}</b></div>`).join('');
+      const signs = signRoles(d).map(([r, n, g]) => `<div class="psign"><div>${esc(r)}</div><div class="line">${sigHtml(g, n)}</div><b>${esc(n)}</b></div>`).join('');
+      const dec = d.waktuKeputusan
+        ? `<p class="pdec"><b>${esc(d.statusPengajuan)}</b> oleh ${esc(d.diputuskanOleh)} pada ${esc(d.waktuKeputusan)}${d.alasanKeputusan ? '. Catatan: ' + esc(d.alasanKeputusan) : ''}</p>` : '';
+      const arr = d.waktuKonfirmasi ? `<p class="pdec"><b>Barang diterima</b> — ${esc(d.konfirmasiOleh)} pada ${esc(d.waktuKonfirmasi)}. Keterangan: ${esc(d.keteranganKedatangan)}</p>` : '';
+      document.getElementById('printArea').innerHTML = `
+        <div class="phead"><div><h2>Pengajuan Material</h2><div>Haruman Property</div></div>
+          <div class="pstatus">${esc(d.statusPengajuan)}<small>${esc(d.idPengajuan)}</small></div></div>
+        <div class="pmeta">${meta}</div>
+        <table><thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Spesifikasi</th><th>Jumlah</th><th>Satuan</th></tr></thead><tbody>${rows}</tbody></table>
+        <p><b>Catatan:</b> ${esc(d.catatan || '-')}</p>${dec}${arr}<div class="psigns">${signs}</div>`;
+      setTimeout(() => window.print(), 60);
+    }
+
+    /* ========== STAFF: FORM PENGAJUAN (TANPA HARGA) ========== */
+    function loadMasterItemsForStaff() {
+      google.script.run
+        .withSuccessHandler(rows => {
+          masterItems = (rows || []).filter(r => String(r.statusAktif || 'Aktif').toLowerCase() === 'aktif');
+          refreshItemDropdowns();
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .getMasterItems();
+    }
+
+    let staffLocs = [];
+    let staffManagers = [];
+
+    function loadLocationsForStaff() {
+      google.script.run
+        .withSuccessHandler(rows => {
+          staffLocs = (rows || []).filter(r => String(r.statusAktif || 'Aktif').toLowerCase() === 'aktif');
+          const sel = document.getElementById('reqLokasiSelect');
+          sel.innerHTML = '<option value="">-- Pilih Lokasi Pengiriman --</option>' +
+            staffLocs.map(l => `<option value="${esc(l.idLokasi)}">${esc(l.namaLokasi)} (${esc(l.idLokasi)})</option>`).join('');
+          if (staffLocs.length === 1) { sel.value = staffLocs[0].idLokasi; handleLocationSelectChange(); }
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .getLocations();
+    }
+
+    function loadManagersForStaff() {
+      google.script.run
+        .withSuccessHandler(rows => {
+          staffManagers = rows || [];
+          const sel = document.getElementById('reqManager');
+          sel.innerHTML = '<option value="">-- Pilih Manager --</option>' +
+            staffManagers.map(m => `<option value="${esc(m.username)}">${esc(m.nama)}</option>`).join('');
+          if (staffManagers.length === 1) { sel.value = staffManagers[0].username; handleManagerChange(); }
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .getManagers(currentUser.username);
+    }
+
+    function handleManagerChange() {
+      const m = staffManagers.find(x => x.username === document.getElementById('reqManager').value);
+      document.getElementById('reqTelp').value = m ? (m.noTelepon || '') : '';
+      document.getElementById('reqDisetujuiOleh').value = m ? m.nama : '';
+      if (m && !m.noTelepon) showStatus('Manager ini belum punya No. Telepon. Minta Super Admin melengkapinya.', true);
+    }
+
+    function handleLocationSelectChange() {
+      const id = document.getElementById('reqLokasiSelect').value;
+      const loc = staffLocs.find(l => l.idLokasi === id);
+      const no = document.getElementById('reqNoOrder');
+      document.getElementById('reqProyek').value = loc ? (loc.namaProyek || loc.namaLokasi) : '';
+      no.value = '';
+      if (!loc) return;
+      no.placeholder = 'Memuat nomor...';
+      google.script.run
+        .withSuccessHandler(n => { if (document.getElementById('reqLokasiSelect').value === id) no.value = n; })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .getNextOrderNo(currentUser.username, id);
+    }
+
+    function initRequestRows() {
+      document.getElementById('requestRowsBody').innerHTML = '';
+      for (let i = 0; i < 3; i++) addRequestRow();
+    }
+
+    function addRequestRow() {
+      const tbody = document.getElementById('requestRowsBody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="row-no"></td>
+        <td><select class="item-code-sel" onchange="onSelectKodeBarang(this)"></select></td>
+        <td><input type="text" class="item-name" readonly /></td>
+        <td><input type="text" class="item-cat" readonly /></td>
+        <td><input type="text" class="item-spec" placeholder="Spesifikasi" /></td>
+        <td><input type="number" class="item-qty" min="0.01" step="any" placeholder="0" /></td>
+        <td><input type="text" class="item-unit" readonly /></td>
+        <td><button type="button" class="danger small" onclick="removeRequestRow(this)">X</button></td>
+      `;
+      tbody.appendChild(tr);
+      populateSelect(tr.querySelector('.item-code-sel'));
+      renumberRows();
+    }
+
+    function populateSelect(sel) {
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">-- Kode --</option>';
+      masterItems.forEach(it => {
+        const opt = document.createElement('option');
+        opt.value = it.kodeBarang;
+        opt.textContent = `${it.kodeBarang} — ${it.namaBarang}`;
+        sel.appendChild(opt);
+      });
+      if (prev) sel.value = prev;
+    }
+
+    function refreshItemDropdowns() {
+      document.querySelectorAll('.item-code-sel').forEach(populateSelect);
+    }
+
+    function onSelectKodeBarang(sel) {
+      const tr = sel.closest('tr');
+      const found = masterItems.find(x => x.kodeBarang === sel.value);
+      tr.querySelector('.item-name').value = found ? found.namaBarang : '';
+      tr.querySelector('.item-cat').value = found ? found.kategori : '';
+      tr.querySelector('.item-unit').value = found ? found.satuan : '';
+    }
+
+    function removeRequestRow(btn) {
+      const tbody = document.getElementById('requestRowsBody');
+      if (tbody.rows.length <= 1) return;
+      btn.closest('tr').remove();
+      renumberRows();
+    }
+
+    function renumberRows() {
+      document.querySelectorAll('#requestRowsBody tr').forEach((tr, idx) => {
+        tr.querySelector('.row-no').textContent = idx + 1;
+      });
+    }
+
+    function collectRequestForm() {
+      const selLoc = document.getElementById('reqLokasiSelect').value;
+      const items = [];
+      document.querySelectorAll('#requestRowsBody tr').forEach(tr => {
+        const kode = tr.querySelector('.item-code-sel').value;
+        const nama = tr.querySelector('.item-name').value;
+        const qty = parseFloat(tr.querySelector('.item-qty').value);
+        if (kode && nama && !isNaN(qty) && qty > 0) {
+          items.push({ kodeBarang: kode, namaBarang: nama, kategori: tr.querySelector('.item-cat').value,
+            spesifikasi: tr.querySelector('.item-spec').value.trim(), jumlah: qty, satuan: tr.querySelector('.item-unit').value });
+        }
+      });
+      return {
+        proyek: document.getElementById('reqProyek').value,
+        noOrder: document.getElementById('reqNoOrder').value,
+        tanggalPengajuan: document.getElementById('reqTanggal').value,
+        supplier: document.getElementById('reqSupplier').value,
+        billTo: (staffManagers.find(m => m.username === document.getElementById('reqManager').value) || {}).nama || '',
+        top: document.getElementById('reqTop').value,
+        noTelepon: document.getElementById('reqTelp').value,
+        idLokasi: selLoc,
+        lokasiPengiriman: (staffLocs.find(l => l.idLokasi === selLoc) || {}).namaLokasi || '',
+        managerUsername: document.getElementById('reqManager').value,
+        diperiksaOleh: document.getElementById('reqDiperiksaOleh').value || 'Logistik',
+        disetujuiOleh: document.getElementById('reqDisetujuiOleh').value || 'Manager',
+        catatan: document.getElementById('reqCatatan').value,
+        items
+      };
+    }
+
+    function draftDoc() {
+      const p = collectRequestForm();
+      if (!p.items.length) {
+        showStatus('Isi minimal satu baris material lengkap dengan Kode Barang dan Jumlah.', true);
+        return null;
+      }
+      return Object.assign({}, p, { idPengajuan: '(Draft)', statusPengajuan: 'Draft', diajukanOleh: currentUser.nama + ' (Staff)' });
+    }
+
+    function draftCsv() { const d = draftDoc(); if (d) downloadCsv([d], csvName(d)); }
+    function draftPrint() { const d = draftDoc(); if (d) printDoc(d); }
+
+    function handleSubmitRequest(e) {
+      e.preventDefault();
+      clearStatus();
+      const payload = collectRequestForm();
+      if (!payload.items.length) {
+        showStatus('Isi minimal satu baris material lengkap dengan Kode Barang dan Jumlah.', true);
+        return;
+      }
+      if (!payload.idLokasi || !payload.managerUsername) {
+        showStatus('Pilih lokasi pengiriman dan manager (Bill To) terlebih dahulu.', true);
+        return;
+      }
+      const btn = document.querySelector('#requestForm button[type=submit]');
+      btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          showStatus(res.message, false);
+          resetRequestForm();
+          loadMyRequests(res.idPengajuan);
+        })
+        .withFailureHandler(err => { btn.disabled = false; showStatus(err.message, true); })
+        .submitMaterialRequest(currentUser.username, payload);
+    }
+
+    function resetRequestForm() {
+      document.getElementById('requestForm').reset();
+      document.getElementById('reqTanggal').value = todayStr();
+      handleLocationSelectChange();
+      handleManagerChange();
+      if (currentUser) {
+        document.getElementById('signStaffName').textContent = `${currentUser.nama} (Staff)`;
+      }
+      initRequestRows();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function escapeJs(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>
