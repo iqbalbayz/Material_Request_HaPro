@@ -317,14 +317,14 @@
       <!-- TAB: MANAGER - KARTU ANGGARAN -->
       <div id="tab-budget" class="card hidden">
         <h2 style="margin-top:0;color:var(--navy)">Kartu Anggaran (Manager)</h2>
-        <p class="muted" style="margin-top:0">Satu kartu = satu kombinasi lokasi rumah dan tipe rumah, berisi kode barang dan kuantitas <b>per rumah</b>.</p>
+        <p class="muted" style="margin-top:0">Satu kartu = satu kombinasi <b>lokasi proyek</b> dan <b>tipe rumah</b>, berisi kode barang dan kuantitas <b>per rumah</b>. Daftar proyek diambil dari kolom Nama Proyek pada tab Lokasi Pengiriman.</p>
         <form id="budgetForm" onsubmit="handleSaveBudget(event)">
-          <input type="hidden" id="budgetOrigLokasi" />
+          <input type="hidden" id="budgetOrigProyek" />
           <input type="hidden" id="budgetOrigTipe" />
           <div class="grid-2">
             <div class="form-group">
-              <label>Lokasi Rumah</label>
-              <select id="budgetLokasi" required></select>
+              <label>Lokasi Proyek</label>
+              <select id="budgetProyek" required></select>
             </div>
             <div class="form-group">
               <label>Tipe Rumah</label>
@@ -350,7 +350,7 @@
 
         <h3 style="margin:22px 0 8px;color:var(--navy)">Daftar Kartu Anggaran</h3>
         <div class="grid-2">
-          <div class="form-group"><select id="bmLokasi" onchange="budgetFilterChanged('bm', true)"></select></div>
+          <div class="form-group"><select id="bmProyek" onchange="budgetFilterChanged('bm', true)"></select></div>
           <div class="form-group"><select id="bmTipe" onchange="budgetFilterChanged('bm', false)"></select></div>
           <div class="form-group"><input id="bmSearch" type="text" placeholder="Cari kode atau nama barang..." oninput="renderBudgetCards('bm')" /></div>
         </div>
@@ -569,9 +569,9 @@
       <!-- TAB: STAFF - KARTU ANGGARAN (LIHAT SAJA) -->
       <div id="tab-budgetview" class="card hidden">
         <h2 style="margin-top:0;color:var(--navy)">Kartu Anggaran</h2>
-        <p class="muted" style="margin-top:0">Daftar kode barang dan kuantitas per rumah, berdasarkan lokasi dan tipe rumah. Kartu hanya dapat diubah oleh manager.</p>
+        <p class="muted" style="margin-top:0">Daftar kode barang dan kuantitas per rumah, berdasarkan lokasi proyek dan tipe rumah. Kartu hanya dapat diubah oleh manager.</p>
         <div class="grid-2">
-          <div class="form-group"><label>Lokasi Rumah</label><select id="bsLokasi" onchange="budgetFilterChanged('bs', true)"></select></div>
+          <div class="form-group"><label>Lokasi Proyek</label><select id="bsProyek" onchange="budgetFilterChanged('bs', true)"></select></div>
           <div class="form-group"><label>Tipe Rumah</label><select id="bsTipe" onchange="budgetFilterChanged('bs', false)"></select></div>
           <div class="form-group"><label>Cari Barang</label><input id="bsSearch" type="text" placeholder="Kode atau nama barang..." oninput="renderBudgetCards('bs')" /></div>
         </div>
@@ -640,7 +640,7 @@
   <script>
     /* ===== Adapter: meniru google.script.run agar kode lama tetap jalan di GitHub Pages ===== */
     // GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwAi1B1YsSQV0fcLoxl7E9utbxLV5TkeIwG_r5L0RGIBFA4_9-GD7lC0zTkqRRjG0Bx/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzImPiCHN52vQmiKyM4cz9ZJe6ZEyOO1nRTPGWFv74j20TpUSpeTImEGTCwiEHeFyem/exec';
 
     (function () {
       function makeRunner(onOk, onFail) {
@@ -788,7 +788,7 @@
       if (tabId === 'tab-myrequests') loadMyRequests();
       if (tabId === 'tab-locations') loadLocations();
       if (tabId === 'tab-items') loadMasterItems();
-      if (tabId === 'tab-budget') { fillBudgetItemList(); populateBudgetLocationSelect(); loadBudgetCards(); }
+      if (tabId === 'tab-budget') { fillBudgetItemList(); populateBudgetProyekSelect(); loadBudgetCards(); }
       if (tabId === 'tab-budgetview') loadBudgetCards();
     }
 
@@ -917,25 +917,24 @@
     }
 
     function fillBudgetFilters(prefix) {
-      const sel = document.getElementById(prefix + 'Lokasi');
+      const sel = document.getElementById(prefix + 'Proyek');
       const keep = sel.value;
-      const seen = {};
-      const opts = [];
-      budgetCards.forEach(c => { if (!seen[c.idLokasi]) { seen[c.idLokasi] = true; opts.push(c); } });
-      sel.innerHTML = '<option value="">Semua Lokasi</option>' +
-        opts.map(c => `<option value="${escapeHtml(c.idLokasi)}">${escapeHtml(c.namaLokasi)}</option>`).join('');
+      const proyeks = [];
+      budgetCards.forEach(c => { if (proyeks.indexOf(c.namaProyek) === -1) proyeks.push(c.namaProyek); });
+      sel.innerHTML = '<option value="">Semua Proyek</option>' +
+        proyeks.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
       sel.value = keep;
       if (sel.selectedIndex < 0) sel.value = '';
       fillBudgetTipeFilter(prefix);
     }
 
     function fillBudgetTipeFilter(prefix) {
-      const lok = document.getElementById(prefix + 'Lokasi').value;
+      const lok = document.getElementById(prefix + 'Proyek').value;
       const sel = document.getElementById(prefix + 'Tipe');
       const keep = sel.value;
       const tipes = [];
       budgetCards.forEach(c => {
-        if ((!lok || c.idLokasi === lok) && tipes.indexOf(c.tipeRumah) === -1) tipes.push(c.tipeRumah);
+        if ((!lok || c.namaProyek === lok) && tipes.indexOf(c.tipeRumah) === -1) tipes.push(c.tipeRumah);
       });
       sel.innerHTML = '<option value="">Semua Tipe</option>' +
         tipes.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
@@ -950,13 +949,13 @@
 
     function renderBudgetCards(prefix) {
       const canEdit = prefix === 'bm';
-      const lok = document.getElementById(prefix + 'Lokasi').value;
+      const lok = document.getElementById(prefix + 'Proyek').value;
       const tipe = document.getElementById(prefix + 'Tipe').value;
       const q = (document.getElementById(prefix + 'Search').value || '').trim().toLowerCase();
       const html = [];
 
       budgetCards.forEach((c, idx) => {
-        if (lok && c.idLokasi !== lok) return;
+        if (lok && c.namaProyek !== lok) return;
         if (tipe && c.tipeRumah !== tipe) return;
         const rows = q ? c.items.filter(it => `${it.kodeBarang} ${it.namaBarang}`.toLowerCase().includes(q)) : c.items;
         if (q && !rows.length) return;
@@ -988,7 +987,7 @@
             <div class="bg-head">
               <div>
                 <strong>${escapeHtml(c.tipeRumah)}</strong>
-                <div class="muted">${escapeHtml(c.namaLokasi)} (${escapeHtml(c.idLokasi)})${c.namaProyek ? ' · ' + escapeHtml(c.namaProyek) : ''}</div>
+                <div class="muted">Proyek: ${escapeHtml(c.namaProyek)}</div>
               </div>
               ${actions}${houseInput}
             </div>
@@ -1007,17 +1006,20 @@
     }
 
     /* --- Manager: form kartu anggaran --- */
-    function populateBudgetLocationSelect(extra) {
-      const sel = document.getElementById('budgetLokasi');
+    function populateBudgetProyekSelect(extra) {
+      const sel = document.getElementById('budgetProyek');
       const keep = sel.value;
-      if (!extra && keep) {
-        const cc = budgetCards.find(c => c.idLokasi === keep);
-        if (cc) extra = { idLokasi: cc.idLokasi, namaLokasi: cc.namaLokasi };
-      }
-      const list = (locationsList || []).filter(l => String(l.statusAktif || 'Aktif').toLowerCase() === 'aktif');
-      if (extra && !list.some(l => l.idLokasi === extra.idLokasi)) list.push(extra);
-      sel.innerHTML = '<option value="">-- Pilih Lokasi Rumah --</option>' +
-        list.map(l => `<option value="${escapeHtml(l.idLokasi)}">${escapeHtml(l.namaLokasi)} (${escapeHtml(l.idLokasi)})</option>`).join('');
+      const list = [];
+      const norm = s => String(s).trim().replace(/\s+/g, ' ').toLowerCase();
+      (locationsList || []).forEach(l => {
+        const p = (l.namaProyek || l.namaLokasi || '').trim().replace(/\s+/g, ' ');
+        if (p && String(l.statusAktif || 'Aktif').toLowerCase() === 'aktif' && !list.some(x => norm(x) === norm(p))) list.push(p);
+      });
+      // pertahankan proyek yang sedang diedit meskipun lokasinya sudah nonaktif/dihapus
+      [extra, keep].forEach(p => { if (p && !list.some(x => norm(x) === norm(p))) list.push(p); });
+      list.sort((x, y) => x.localeCompare(y, 'id', { numeric: true }));
+      sel.innerHTML = '<option value="">-- Pilih Lokasi Proyek --</option>' +
+        list.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
       sel.value = keep;
       if (sel.selectedIndex < 0) sel.value = '';
     }
@@ -1067,20 +1069,20 @@
 
     function resetBudgetForm() {
       document.getElementById('budgetForm').reset();
-      document.getElementById('budgetOrigLokasi').value = '';
+      document.getElementById('budgetOrigProyek').value = '';
       document.getElementById('budgetOrigTipe').value = '';
       document.getElementById('budgetLinesBody').innerHTML = '';
-      populateBudgetLocationSelect();
+      populateBudgetProyekSelect();
       addBudgetLine();
     }
 
     function editBudgetCard(idx) {
       const c = budgetCards[idx];
       if (!c) return;
-      populateBudgetLocationSelect({ idLokasi: c.idLokasi, namaLokasi: c.namaLokasi });
-      document.getElementById('budgetOrigLokasi').value = c.idLokasi;
+      populateBudgetProyekSelect(c.namaProyek);
+      document.getElementById('budgetOrigProyek').value = c.namaProyek;
       document.getElementById('budgetOrigTipe').value = c.tipeRumah;
-      document.getElementById('budgetLokasi').value = c.idLokasi;
+      document.getElementById('budgetProyek').value = c.namaProyek;
       document.getElementById('budgetTipe').value = c.tipeRumah;
       document.getElementById('budgetLinesBody').innerHTML = '';
       c.items.forEach(it => addBudgetLine(it.kodeBarang, it.kuantitas));
@@ -1118,9 +1120,9 @@
         })
         .withFailureHandler(er => { btn.disabled = false; showStatus(er.message, true); })
         .saveBudgetCard(currentUser.username, {
-          originalIdLokasi: document.getElementById('budgetOrigLokasi').value,
+          originalNamaProyek: document.getElementById('budgetOrigProyek').value,
           originalTipe: document.getElementById('budgetOrigTipe').value,
-          idLokasi: document.getElementById('budgetLokasi').value,
+          namaProyek: document.getElementById('budgetProyek').value,
           tipeRumah: document.getElementById('budgetTipe').value,
           items: items
         });
@@ -1129,11 +1131,11 @@
     function removeBudgetCard(idx) {
       const c = budgetCards[idx];
       if (!c) return;
-      if (!confirm(`Hapus kartu anggaran "${c.tipeRumah}" di ${c.namaLokasi}? Tindakan tidak dapat dibatalkan.`)) return;
+      if (!confirm(`Hapus kartu anggaran "${c.tipeRumah}" di proyek ${c.namaProyek}? Tindakan tidak dapat dibatalkan.`)) return;
       google.script.run
         .withSuccessHandler(res => { showStatus(res.message, false); resetBudgetForm(); loadBudgetCards(); })
         .withFailureHandler(er => showStatus(er.message, true))
-        .deleteBudgetCard(currentUser.username, c.idLokasi, c.tipeRumah);
+        .deleteBudgetCard(currentUser.username, c.namaProyek, c.tipeRumah);
     }
 
     /* ========== RESET DATA KE DEFAULT ========== */
