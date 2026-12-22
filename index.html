@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pengajuan Material Haruman Property</title>
-  <!-- Library html2pdf.js untuk unduh PDF langsung dengan nama file otomatis -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     :root {
       --navy: #1b365d;
@@ -61,8 +59,6 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
     th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: middle; }
     th { background: var(--blue-soft); color: var(--navy); font-weight: bold; }
-    td.num, th.num { text-align: right; white-space: nowrap; }
-    tfoot td { background: #f8fafc; font-weight: bold; }
     .status-inline {
       display: none; position: fixed; top: 64px; right: 16px; z-index: 100; max-width: 360px;
       padding: 10px 14px; border-radius: 6px; font-size: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.18);
@@ -76,6 +72,11 @@
     .bg-num { text-align: right; white-space: nowrap; }
     .bl-nama, .bl-satuan { font-size: 13px; }
     .bl-bad { color: #b91c1c; }
+    .price-in { width: 120px; text-align: right; }
+    #detailItemsBody td.r, #detailItemsBody td.num { text-align: right; white-space: nowrap; }
+    .check-list { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .check-list label { display: flex; align-items: center; gap: 6px; font-weight: 400; margin: 0; }
+    .check-list input[type=checkbox] { width: auto; margin: 0; }
     .reset-box { margin-top: 24px; padding: 16px; border: 1px solid #fecaca; background: #fef2f2; border-radius: 8px; }
     .reset-options { display: grid; gap: 6px; margin-bottom: 12px; }
     .reset-options label { display: flex; align-items: center; gap: 8px; font-weight: 400; }
@@ -88,8 +89,8 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: #fff; border-radius: 8px; max-width: 920px; width: 100%;
-      max-height: 88vh; overflow-y: auto; padding: 18px; border: 1px solid var(--border);
+      background: #fff; border-radius: 8px; max-width: 780px; width: 100%;
+      max-height: 85vh; overflow-y: auto; padding: 18px; border: 1px solid var(--border);
     }
     .sign-box {
       border: 1px solid var(--border); border-radius: 6px; padding: 12px;
@@ -117,40 +118,29 @@
     .decision { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 13px; }
     .decision.ok { background: var(--success-bg); color: var(--success-text); } .decision.no { background: var(--err-bg); color: var(--err-text); }
     .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; }
-    .mgr-price-input { min-width: 125px; text-align: right; padding: 6px 8px; }
-
-    /* Styling Dokumen PDF / Cetak */
-    #printArea { display: none; background: #fff; color: #000; font-size: 11px; }
-    #printArea.pdf-rendering { display: block; width: 100%; padding: 4px; }
-    #printArea .phead { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1b365d; padding-bottom: 8px; margin-bottom: 12px; }
-    #printArea h2 { margin: 0 0 2px; color: #1b365d; font-size: 19px; }
-    #printArea .pstatus { text-align: right; font-weight: bold; font-size: 13px; color: #1b365d; }
-    #printArea .pstatus small { display: block; font-weight: normal; font-size: 10.5px; color: #4b5563; }
-    #printArea .pmeta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin-bottom: 12px; }
-    #printArea .pmeta span { display: block; font-size: 9.5px; color: #555; }
-    #printArea table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-top: 6px; }
-    #printArea th, #printArea td { border: 1px solid #9ca3af; padding: 6px 7px; }
-    #printArea th { background: #eef3f9 !important; color: #1b365d; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    #printArea tfoot td { background: #f8fafc; font-weight: bold; }
-    #printArea td.r, #printArea th.r { text-align: right; }
-    #printArea tr { page-break-inside: avoid; }
-    #printArea .pdec { padding: 6px 10px; border: 1px solid #999; margin-top: 10px; font-size: 10.5px; }
-    #printArea .psigns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; page-break-inside: avoid; }
-    #printArea .psign { text-align: center; font-size: 11px; }
-    #printArea .psign .line { height: 58px; border-bottom: 1px solid #000; margin: 6px 10px; display: flex; align-items: flex-end; justify-content: center; }
-
+    #printArea { display: none; }
     @media print {
       @page { size: A4; margin: 14mm; }
       body > *:not(#printArea) { display: none !important; }
-      body { background: #fff; }
-      #printArea { display: block !important; color: #000; font-size: 12px; }
+      body { background: #fff; } #printArea { display: block; color: #000; font-size: 12px; }
+      #printArea .phead { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #1b365d; padding-bottom: 8px; margin-bottom: 12px; }
+      #printArea h2 { margin: 0 0 2px; color: #1b365d; font-size: 20px; }
+      #printArea .pstatus { text-align: right; font-weight: bold; font-size: 14px; } #printArea .pstatus small { display: block; font-weight: normal; font-size: 11px; }
+      #printArea .pmeta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin-bottom: 12px; }
+      #printArea .pmeta span { display: block; font-size: 10px; color: #555; }
+      #printArea table { font-size: 11px; } #printArea th { background: #eef3f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #printArea td.r { text-align: right; } #printArea tr { page-break-inside: avoid; }
+      #printArea .pdec { padding: 6px 10px; border: 1px solid #999; margin-top: 10px; }
+      #printArea .psigns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; page-break-inside: avoid; }
+      #printArea .psign { text-align: center; } #printArea .psign .line { height: 60px; border-bottom: 1px solid #000; margin: 6px 10px; }
     }
 
     .sig { text-align: center; line-height: 1.15; padding-bottom: 3px; }
-    .sig-name { font-family: 'Segoe Script', 'Brush Script MT', 'Snell Roundhand', cursive; font-size: 18px; color: #1d4ed8; }
-    .sig-meta { font-size: 9px; color: #047857; font-weight: bold; }
+    .sig-name { font-family: 'Segoe Script', 'Brush Script MT', 'Snell Roundhand', cursive; font-size: 20px; color: #1d4ed8; }
+    .sig-meta { font-size: 9.5px; color: #047857; font-weight: bold; }
     .sig.no .sig-meta { color: #b91c1c; } .sig.no .sig-name { color: #b91c1c; }
-    .sig-name, .sig-meta { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @media print { .sig-name, .sig-meta { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #printArea .psign .line { display: flex; align-items: flex-end; justify-content: center; } #printArea .sig-name { font-size: 18px; } }
   </style>
 </head>
 <body>
@@ -409,6 +399,11 @@
                 <option value="Nonaktif">Nonaktif</option>
               </select>
             </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label>Logistik yang ditugaskan di gudang ini</label>
+              <div id="locLogistikBox" class="check-list"></div>
+              <small class="muted">Hanya logistik yang dicentang yang dapat melihat dan mengonfirmasi kedatangan barang untuk lokasi ini.</small>
+            </div>
           </div>
           <div class="actions-row">
             <button type="submit">Simpan Lokasi</button>
@@ -425,6 +420,7 @@
               <th>Alamat</th>
               <th>PIC</th>
               <th>No. Telepon</th>
+              <th>Logistik</th>
               <th>Status</th>
               <th>Aksi</th>
             </tr>
@@ -454,12 +450,12 @@
           <button type="button" class="secondary small" onclick="exportList('hist')">Unduh CSV (sesuai filter)</button>
         </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>ID Pengajuan</th><th>No. Order</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th>Item</th><th>Total Harga</th><th>Status</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>ID Pengajuan</th><th>No. Order</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th>Item</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody id="histBody"></tbody>
         </table></div>
       </div>
 
-      <!-- TAB 5: STAFF - FORM PENGAJUAN MATERIAL (TANPA HARGA) -->
+            <!-- TAB 5: STAFF - FORM PENGAJUAN MATERIAL (TANPA HARGA) -->
       <div id="tab-request" class="card hidden">
         <h2 style="margin-top:0;color:var(--navy)">Form Pengajuan Material (Staff)</h2>
         <form id="requestForm" onsubmit="handleSubmitRequest(event)">
@@ -523,7 +519,7 @@
             <button type="button" class="secondary" onclick="addRequestRow()">+ Tambah Baris Item</button>
             <button type="submit">Kirim Pengajuan</button>
             <button type="button" class="secondary" onclick="draftCsv()">Unduh CSV</button>
-            <button type="button" class="secondary" onclick="draftPdf()">Download PDF</button>
+            <button type="button" class="secondary" onclick="draftPrint()">Cetak / PDF</button>
             <button type="button" class="secondary" onclick="resetRequestForm()">Bersihkan Form</button>
           </div>
 
@@ -558,6 +554,8 @@
       <!-- TAB 7: LOGISTIK -->
       <div id="tab-logistik" class="card hidden">
         <h2 style="margin-top:0;color:var(--navy)">Konfirmasi Kedatangan Barang (Logistik)</h2>
+        <p id="logWarehouses" class="muted" style="margin-top:0"></p>
+        
         <div class="grid-2" style="margin-bottom:8px">
           <div class="form-group">
             <label>Cari No. Order / Proyek / Supplier / Pengaju</label>
@@ -575,7 +573,7 @@
           <button type="button" class="secondary small" onclick="exportList('log')">Unduh CSV (sesuai filter)</button>
         </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>ID Pengajuan</th><th>No. Order</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th>Item</th><th>Total Harga</th><th>Status</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>ID Pengajuan</th><th>No. Order</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th>Item</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody id="logBody"></tbody>
         </table></div>
       </div>
@@ -595,6 +593,7 @@
       <!-- TAB 6: STAFF - PENGAJUAN SAYA -->
       <div id="tab-myrequests" class="card hidden">
         <h2 style="margin-top:0;color:var(--navy)">Pengajuan Saya (Staff)</h2>
+        
         <div class="grid-2" style="margin-bottom:8px">
           <div class="form-group">
             <label>Cari No. Order / Proyek / Supplier / Pengaju</label>
@@ -612,12 +611,12 @@
           <button type="button" class="secondary small" onclick="exportList('mine')">Unduh CSV (sesuai filter)</button>
         </div>
         <div class="table-wrap"><table>
-          <thead><tr><th>ID Pengajuan</th><th>No. Order</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th>Item</th><th>Total Harga</th><th>Status</th><th>Aksi</th></tr></thead>
+          <thead><tr><th>ID Pengajuan</th><th>No. Order</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th>Item</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody id="mineBody"></tbody>
         </table></div>
       </div>
 
-    </section>
+      </section>
   </div>
 
   <!-- MODAL DETAIL PENGAJUAN -->
@@ -628,13 +627,22 @@
         <button class="secondary small" onclick="closeDetailModal()">Tutup</button>
       </div>
       <div id="detailMeta" style="margin:12px 0;font-size:13px"></div>
-      <div class="table-wrap">
-        <table>
-          <thead id="detailItemsHead"></thead>
-          <tbody id="detailItemsBody"></tbody>
-          <tfoot id="detailItemsFoot"></tfoot>
-        </table>
-      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Kode</th>
+            <th>Nama Barang</th>
+            <th>Kategori</th>
+            <th>Spesifikasi</th>
+            <th>Jumlah</th>
+            <th>Satuan</th>
+            <th class="mgr-only" style="display:none">Harga Satuan (opsional)</th>
+            <th class="mgr-only" style="display:none">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody id="detailItemsBody"></tbody>
+      </table>
       <div id="detailApproval" class="grid-3" style="margin-top:16px"></div>
       <div id="detailDecision"></div>
       <div id="detailActions" class="modal-actions"></div>
@@ -646,7 +654,7 @@
   <script>
     /* ===== Adapter: meniru google.script.run agar kode lama tetap jalan di GitHub Pages ===== */
     // GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzImPiCHN52vQmiKyM4cz9ZJe6ZEyOO1nRTPGWFv74j20TpUSpeTImEGTCwiEHeFyem/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyEsUMltF_KvYSO84zTytmmwEQtYFiiwo3CW0x36Hi9lwcUEipEna43qdO1de1i6Y9F/exec';
 
     (function () {
       function makeRunner(onOk, onFail) {
@@ -661,6 +669,7 @@
               }
               fetch(API_URL, {
                 method: 'POST',
+                // text/plain menghindari preflight CORS yang tidak didukung Apps Script
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ fn: String(prop), args })
               })
@@ -687,24 +696,6 @@
     let historyList = [];
     let usersList = [];
     const revealedPasswords = new Set();
-
-    function fmtRp(n) {
-      const val = Number(n);
-      if (!isFinite(val) || val <= 0) return '-';
-      return 'Rp ' + val.toLocaleString('id-ID', { maximumFractionDigits: 2 });
-    }
-
-    function calcRequestTotal(d) {
-      return (d && d.items || []).reduce((sum, it) => {
-        const qty = Number(it.jumlah) || 0;
-        const hrg = Number(it.hargaSatuan) || 0;
-        return sum + (qty * hrg);
-      }, 0);
-    }
-
-    function hasAnyPrice(d) {
-      return (d && d.items || []).some(it => Number(it.hargaSatuan) > 0);
-    }
 
     function showStatus(msg, isError) {
       const el = document.getElementById('globalStatus');
@@ -770,6 +761,7 @@
         addTabButton('tab-history', 'Riwayat Pengajuan', false);
         loadMasterItems();
         loadLocations();
+        loadLogisticsUsers();
         loadHistory();
         resetBudgetForm();
       } else if (currentUser.role === 'logistik') {
@@ -905,7 +897,7 @@
 
     /* ========== KARTU ANGGARAN ========== */
     let budgetCards = [];
-    let budgetHouseCount = {};
+    let budgetHouseCount = {}; // jumlah rumah per kartu (khusus tampilan staff), kunci = indeks kartu
 
     function loadBudgetCards() {
       google.script.run
@@ -1028,6 +1020,7 @@
         '<p class="muted">Belum ada kartu anggaran' + (canEdit ? '. Buat kartu baru pada formulir di atas.' : ' yang sesuai.') + '</p>';
     }
 
+    /* --- Manager: form kartu anggaran --- */
     function populateBudgetProyekSelect(extra) {
       const sel = document.getElementById('budgetProyek');
       const keep = sel.value;
@@ -1037,6 +1030,7 @@
         const p = (l.namaProyek || l.namaLokasi || '').trim().replace(/\s+/g, ' ');
         if (p && String(l.statusAktif || 'Aktif').toLowerCase() === 'aktif' && !list.some(x => norm(x) === norm(p))) list.push(p);
       });
+      // pertahankan proyek yang sedang diedit meskipun lokasinya sudah nonaktif/dihapus
       [extra, keep].forEach(p => { if (p && !list.some(x => norm(x) === norm(p))) list.push(p); });
       list.sort((x, y) => x.localeCompare(y, 'id', { numeric: true }));
       sel.innerHTML = '<option value="">-- Pilih Lokasi Proyek --</option>' +
@@ -1118,7 +1112,7 @@
       document.querySelectorAll('#budgetLinesBody tr').forEach(tr => {
         const kode = tr.querySelector('.bl-kode').value.trim();
         const qtyRaw = tr.querySelector('.bl-qty').value;
-        if (!kode && !qtyRaw) return;
+        if (!kode && !qtyRaw) return; // baris kosong diabaikan
         const it = findMasterByKode(kode);
         if (!it) { err = err || `Kode barang "${kode}" tidak ditemukan di Master Kode Barang.`; return; }
         if (seen[it.kodeBarang.toLowerCase()]) { err = err || `Kode barang "${it.kodeBarang}" terdaftar lebih dari satu kali.`; return; }
@@ -1296,6 +1290,7 @@
           <td>${escapeHtml(loc.alamat)}</td>
           <td>${escapeHtml(loc.pic)}</td>
           <td>${escapeHtml(loc.noTelepon)}</td>
+          <td>${(loc.logistik || []).length ? (loc.logistik).map(u => escapeHtml(logistikName(u))).join(', ') : '<span class="muted">Belum ditugaskan</span>'}</td>
           <td>${escapeHtml(loc.statusAktif)}</td>
           <td>
             <button type="button" class="secondary small" onclick="editLocation('${escapeJs(loc.idLokasi)}')">Edit</button>
@@ -1304,6 +1299,28 @@
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    let logistikUsers = [];
+
+    function loadLogisticsUsers() {
+      google.script.run
+        .withSuccessHandler(rows => { logistikUsers = rows || []; renderLocLogistikBox([]); renderLocationsTable(); })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .getLogisticsUsers(currentUser.username);
+    }
+
+    function logistikName(username) {
+      const u = logistikUsers.find(x => x.username.toLowerCase() === String(username).toLowerCase());
+      return u ? u.nama : username;
+    }
+
+    function renderLocLogistikBox(selected) {
+      const sel = (selected || []).map(s => s.toLowerCase());
+      const box = document.getElementById('locLogistikBox');
+      box.innerHTML = logistikUsers.length
+        ? logistikUsers.map(u => `<label><input type="checkbox" name="locLogistik" value="${escapeHtml(u.username)}"${sel.indexOf(u.username.toLowerCase()) !== -1 ? ' checked' : ''} /> ${escapeHtml(u.nama)} <span class="muted">(${escapeHtml(u.username)})</span></label>`).join('')
+        : '<span class="muted">Belum ada user dengan role logistik yang aktif.</span>';
     }
 
     function editLocation(idLoc) {
@@ -1317,11 +1334,13 @@
       document.getElementById('locPic').value = loc.pic;
       document.getElementById('locTelp').value = loc.noTelepon;
       document.getElementById('locStatus').value = loc.statusAktif || 'Aktif';
+      renderLocLogistikBox(loc.logistik || []);
     }
 
     function resetLocationForm() {
       document.getElementById('locationForm').reset();
       document.getElementById('locOriginalId').value = '';
+      renderLocLogistikBox([]);
     }
 
     function handleSaveLocation(e) {
@@ -1334,7 +1353,8 @@
         alamat: document.getElementById('locAlamat').value,
         pic: document.getElementById('locPic').value,
         noTelepon: document.getElementById('locTelp').value,
-        statusAktif: document.getElementById('locStatus').value
+        statusAktif: document.getElementById('locStatus').value,
+        logistik: Array.from(document.querySelectorAll('input[name="locLogistik"]:checked')).map(x => x.value)
       };
       google.script.run
         .withSuccessHandler(res => {
@@ -1357,7 +1377,7 @@
         .deleteLocation(currentUser.username, idLoc);
     }
 
-    /* ========== RIWAYAT, PERSETUJUAN, HARGA MANAGER, CSV & DOWNLOAD PDF ========== */
+    /* ========== RIWAYAT, PERSETUJUAN, CSV & CETAK ========== */
     let myList = [];
     let logList = [];
     let currentDetail = null;
@@ -1372,7 +1392,20 @@
         .getRequestHistory(currentUser.username);
     }
 
+    function loadWarehouses() {
+      google.script.run
+        .withSuccessHandler(rows => {
+          const el = document.getElementById('logWarehouses');
+          el.innerHTML = (rows || []).length
+            ? 'Gudang yang ditugaskan kepada Anda: <b>' + rows.map(w => esc(w.namaLokasi)).join('</b>, <b>') + '</b>. Anda hanya dapat melihat dan mengonfirmasi pengajuan untuk gudang tersebut.'
+            : '<span style="color:#b91c1c"><b>Anda belum ditugaskan di gudang mana pun.</b> Hubungi manager untuk penugasan gudang.</span>';
+        })
+        .withFailureHandler(err => showStatus(err.message, true))
+        .getMyWarehouses(currentUser.username);
+    }
+
     function loadLogistics() {
+      loadWarehouses();
       google.script.run
         .withSuccessHandler(rows => { logList = rows || []; renderRequestTable('log'); })
         .withFailureHandler(err => showStatus(err.message, true))
@@ -1412,18 +1445,16 @@
       document.getElementById(p + 'Body').innerHTML = rows.length ? rows.map(h => {
         const review = (p === 'hist' && h.statusPengajuan === 'Diajukan') || (p === 'log' && h.statusPengajuan === 'Disetujui');
         const id = escapeJs(h.idPengajuan);
-        const total = calcRequestTotal(h);
         return `<tr>
           <td>${esc(h.idPengajuan)}</td><td>${esc(h.noOrder)}</td><td>${esc(h.tanggalPengajuan)}</td>
           <td>${esc(h.proyek)}</td><td>${esc(h.supplier)}</td><td>${esc(h.totalItem)} item</td>
-          <td class="num">${fmtRp(total)}</td>
           <td>${chip(h.statusPengajuan)}</td>
           <td style="white-space:nowrap">
             <button type="button" class="${review ? '' : 'secondary '}small" onclick="openDetail('${id}','${p}')">${review ? (p === 'log' ? 'Konfirmasi' : 'Tinjau') : 'Detail'}</button>
             <button type="button" class="secondary small" onclick="downloadCsv([findReq('${id}','${p}')], csvName(findReq('${id}','${p}')))">CSV</button>
-            <button type="button" class="secondary small" onclick="downloadPdf(findReq('${id}','${p}'))">PDF</button>
+            <button type="button" class="secondary small" onclick="printDoc(findReq('${id}','${p}'))">PDF</button>
           </td></tr>`;
-      }).join('') : '<tr><td colspan="9" class="empty">Belum ada pengajuan yang cocok.</td></tr>';
+      }).join('') : '<tr><td colspan="8" class="empty">Belum ada pengajuan yang cocok.</td></tr>';
     }
 
     function findReq(id, p) { return listOf(p).find(x => x.idPengajuan === id); }
@@ -1432,6 +1463,7 @@
       downloadCsv(filteredRequests(p), 'pengajuan-material-' + todayStr() + '.csv');
     }
 
+    // Tanda tangan digital muncul otomatis setelah masing-masing pihak berinteraksi dengan form.
     function signRoles(d) {
       const st = d.statusPengajuan;
       const draft = st === 'Draft';
@@ -1453,135 +1485,39 @@
       return `<div class="sig ${g.no ? 'no' : ''}"><div class="sig-name">${esc(String(name).replace(/\s*\((Staff|Manager|Logistik)\)$/, ''))}</div><div class="sig-meta">✔ ${esc(g.label)} · ${esc(g.at)}</div></div>`;
     }
 
-    function onMgrPriceInput(inp) {
-      const tr = inp.closest('tr');
-      const qty = Number(tr.dataset.qty) || 0;
-      const price = Number(inp.value);
-      const sub = isFinite(price) && price > 0 ? qty * price : 0;
-      tr.querySelector('.mgr-sub').textContent = sub > 0 ? fmtRp(sub) : '-';
-      recalcMgrGrandTotal();
-    }
-
-    function recalcMgrGrandTotal() {
-      let total = 0;
-      document.querySelectorAll('#detailItemsBody tr').forEach(tr => {
-        const qty = Number(tr.dataset.qty) || 0;
-        const inp = tr.querySelector('.mgr-price-input');
-        const price = inp ? Number(inp.value) : 0;
-        if (isFinite(price) && price > 0) total += qty * price;
-      });
-      const el = document.getElementById('mgrGrandTotal');
-      if (el) el.textContent = total > 0 ? fmtRp(total) : '-';
-    }
-
-    function collectManagerItemPrices() {
-      const prices = [];
-      let err = '';
-      document.querySelectorAll('#detailItemsBody tr').forEach((tr, idx) => {
-        const inp = tr.querySelector('.mgr-price-input');
-        if (!inp) return;
-        const raw = inp.value.trim();
-        if (raw === '') {
-          prices.push(0);
-          return;
-        }
-        const val = Number(raw);
-        if (!isFinite(val) || val < 0) {
-          err = err || `Harga satuan pada baris ke-${idx + 1} tidak valid.`;
-          return;
-        }
-        prices.push(val);
-      });
-      if (err) throw new Error(err);
-      return prices;
-    }
-
-    // Menggabungkan harga yang sedang diketik Manager pada modal detail agar ikut masuk ke CSV/PDF
-    function getDetailSnapshotWithLivePrices() {
-      if (!currentDetail) return null;
-      const copy = JSON.parse(JSON.stringify(currentDetail));
-      const inputs = document.querySelectorAll('#detailItemsBody .mgr-price-input');
-      if (inputs.length && copy.items) {
-        inputs.forEach((inp, i) => {
-          if (!copy.items[i]) return;
-          const val = Number(inp.value);
-          const clean = isFinite(val) && val > 0 ? val : 0;
-          copy.items[i].hargaSatuan = clean;
-          copy.items[i].subtotal = clean * (Number(copy.items[i].jumlah) || 0);
-        });
-      }
-      return copy;
-    }
-
     function openDetail(id, p) {
       const h = findReq(id, p);
       if (!h) return;
       currentDetail = h;
       const mgr = currentUser.role === 'manager';
-      const canEditPrice = mgr && h.statusPengajuan === 'Diajukan';
-      const showPriceCols = canEditPrice || hasAnyPrice(h);
-
       document.getElementById('detailTitle').textContent = `Detail Pengajuan — ${h.idPengajuan}`;
       document.getElementById('detailMeta').innerHTML = `
         <strong>No. Order:</strong> ${esc(h.noOrder)} | <strong>Tanggal:</strong> ${esc(h.tanggalPengajuan)} | <strong>Proyek:</strong> ${esc(h.proyek)}<br/>
         <strong>Supplier:</strong> ${esc(h.supplier || '-')} | <strong>Lokasi Pengiriman:</strong> ${esc(h.lokasiPengiriman || '-')} | <strong>Status:</strong> ${chip(h.statusPengajuan)}<br/>
         <strong>Catatan:</strong> ${esc(h.catatan || '-')}`;
-
-      document.getElementById('detailItemsHead').innerHTML = `
-        <tr>
-          <th>No</th>
-          <th>Kode</th>
-          <th>Nama Barang</th>
-          <th>Kategori</th>
-          <th>Spesifikasi</th>
-          <th class="num">Jumlah</th>
-          <th>Satuan</th>
-          ${showPriceCols ? '<th class="num">Harga Satuan (Rp)</th><th class="num">Subtotal</th>' : ''}
-        </tr>`;
-
-      document.getElementById('detailItemsBody').innerHTML = (h.items || []).map((it, i) => {
-        const qty = Number(it.jumlah) || 0;
-        const hrg = Number(it.hargaSatuan) || 0;
-        const sub = qty * hrg;
-        let priceCells = '';
-        if (canEditPrice) {
-          priceCells = `
-            <td class="num"><input type="number" class="mgr-price-input" min="0" step="any" placeholder="0" value="${hrg > 0 ? hrg : ''}" oninput="onMgrPriceInput(this)" /></td>
-            <td class="num mgr-sub">${sub > 0 ? fmtRp(sub) : '-'}</td>`;
-        } else if (showPriceCols) {
-          priceCells = `
-            <td class="num">${fmtRp(hrg)}</td>
-            <td class="num">${fmtRp(sub)}</td>`;
-        }
-        return `<tr data-qty="${qty}">
-          <td>${i + 1}</td>
-          <td>${esc(it.kodeBarang)}</td>
-          <td>${esc(it.namaBarang)}</td>
-          <td>${esc(it.kategori)}</td>
-          <td>${esc(it.spesifikasi || '-')}</td>
-          <td class="num">${esc(it.jumlah)}</td>
-          <td>${esc(it.satuan)}</td>
-          ${priceCells}
-        </tr>`;
-      }).join('');
-
-      const grandTotal = calcRequestTotal(h);
-      document.getElementById('detailItemsFoot').innerHTML = showPriceCols
-        ? `<tr><td colspan="8" class="num">Total Harga Keseluruhan</td><td class="num" id="mgrGrandTotal">${fmtRp(grandTotal)}</td></tr>`
-        : '';
-
+      document.getElementById('detailItemsBody').innerHTML = (h.items || []).map((it, i) =>
+        `<tr><td>${i + 1}</td><td>${esc(it.kodeBarang)}</td><td>${esc(it.namaBarang)}</td><td>${esc(it.kategori)}</td><td>${esc(it.spesifikasi || '-')}</td><td>${esc(it.jumlah)}</td><td>${esc(it.satuan)}</td>` +
+        (mgr ? `<td><input type="number" class="price-in harga-in" data-i="${i}" min="0" step="any" placeholder="-" value="${it.hargaSatuan === undefined || it.hargaSatuan === null ? '' : esc(it.hargaSatuan)}" oninput="updatePriceTotals()" /></td><td class="num" id="sub${i}">-</td>` : '') +
+        '</tr>').join('') +
+        (mgr ? '<tr><td colspan="8" class="num"><b>Total</b></td><td class="num" id="grandTotal"></td></tr>' : '');
+      document.querySelectorAll('#detailModal .mgr-only').forEach(el => { el.style.display = mgr ? '' : 'none'; });
+      if (mgr) {
+        document.getElementById('detailMeta').innerHTML += '<br/><span class="muted">Harga satuan bersifat opsional dan hanya terlihat oleh manager.' +
+          (h.hargaDiperbaruiPada ? ' Terakhir diisi oleh ' + esc(h.hargaDiperbaruiOleh) + ' · ' + esc(h.hargaDiperbaruiPada) + '.' : '') + '</span>';
+        updatePriceTotals();
+      }
       document.getElementById('detailApproval').innerHTML = signRoles(h).map(([r, n, g]) =>
         `<div class="sign-box"><div class="sign-role">${esc(r)}</div><div class="sign-space">${sigHtml(g, n)}</div><div style="font-size:13px;font-weight:bold">${esc(n)}</div></div>`).join('');
 
       let box = h.waktuKeputusan
         ? `<div class="decision ${h.statusPengajuan === 'Ditolak' ? 'no' : 'ok'}"><b>${esc(h.statusPengajuan)}</b> oleh ${esc(h.diputuskanOleh)} · ${esc(h.waktuKeputusan)}${h.alasanKeputusan ? '<br/>' + esc(h.alasanKeputusan) : ''}</div>` : '';
       if (h.waktuKonfirmasi) box += `<div class="decision ok"><b>Barang diterima</b> · ${esc(h.konfirmasiOleh)} · ${esc(h.waktuKonfirmasi)}<br/>${esc(h.keteranganKedatangan)}</div>`;
-      let btns = `<button type="button" class="secondary" onclick="const snap=getDetailSnapshotWithLivePrices();downloadCsv([snap], csvName(snap))">Unduh CSV</button>
-        <button type="button" class="secondary" onclick="downloadPdf(getDetailSnapshotWithLivePrices())">Download PDF</button>`;
-      if (canEditPrice) {
+      let btns = `<button type="button" class="secondary" onclick="downloadCsv([currentDetail], csvName(currentDetail))">Unduh CSV</button>
+        <button type="button" class="secondary" onclick="printDoc(currentDetail)">Cetak / PDF</button>`;
+      if (mgr) btns += '<button type="button" class="secondary" onclick="savePrices()">Simpan Harga</button>';
+      if (mgr && h.statusPengajuan === 'Diajukan') {
         box += '<div class="form-group" style="margin-top:12px"><label for="decisionNote">Catatan keputusan (wajib jika menolak)</label><textarea id="decisionNote" rows="2" placeholder="Contoh: stok masih tersedia di gudang"></textarea></div>';
-        btns += `<button type="button" class="secondary" onclick="savePricesOnly()">Simpan Harga</button>
-          <button type="button" class="danger" onclick="submitDecision('Ditolak')">Tolak</button>
+        btns += `<button type="button" class="danger" onclick="submitDecision('Ditolak')">Tolak</button>
           <button type="button" class="success" onclick="submitDecision('Disetujui')">Setujui</button>`;
       }
       if (currentUser.role === 'logistik' && h.statusPengajuan === 'Disetujui') {
@@ -1601,49 +1537,89 @@
       document.querySelectorAll('#detailActions button').forEach(b => { b.disabled = lock; });
     }
 
-    function savePricesOnly() {
-      let prices;
-      try {
-        prices = collectManagerItemPrices();
-      } catch (err) {
-        showStatus(err.message, true);
+    /* ========== HARGA ITEM PENGAJUAN (MANAGER, OPSIONAL) ========== */
+    function fmtRp(n) {
+      return 'Rp ' + Number(n).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    }
+
+    function updatePriceTotals() {
+      const items = (currentDetail && currentDetail.items) || [];
+      let total = 0, priced = 0;
+      document.querySelectorAll('#detailItemsBody .harga-in').forEach(inp => {
+        const i = Number(inp.dataset.i);
+        const raw = inp.value.trim();
+        const n = Number(raw);
+        const cell = document.getElementById('sub' + i);
+        if (raw === '' || !isFinite(n) || n < 0) { cell.textContent = '-'; return; }
+        const sub = (Number(items[i].jumlah) || 0) * n;
+        cell.textContent = fmtRp(sub);
+        total += sub;
+        priced++;
+      });
+      const g = document.getElementById('grandTotal');
+      if (g) g.innerHTML = '<b>' + fmtRp(total) + '</b>' +
+        (priced < items.length ? '<div class="muted" style="font-weight:400">' + priced + ' dari ' + items.length + ' item berharga</div>' : '');
+    }
+
+    function readPriceInputs() {
+      const out = [];
+      for (const inp of document.querySelectorAll('#detailItemsBody .harga-in')) {
+        const raw = inp.value.trim();
+        if (raw === '') { out.push(null); continue; }
+        const n = Number(raw);
+        if (!isFinite(n) || n < 0) { showStatus('Harga harus berupa angka 0 atau lebih.', true); inp.focus(); return null; }
+        out.push(n);
+      }
+      return out;
+    }
+
+    function pricesDirty(prices) {
+      return prices.some((p, i) => {
+        const old = currentDetail.items[i].hargaSatuan;
+        const o = (old === undefined || old === null || old === '') ? null : Number(old);
+        return p !== o;
+      });
+    }
+
+    // Menyimpan harga bila ada perubahan. onOk dipanggil setelah tersimpan (atau bila tidak ada perubahan).
+    function savePrices(onOk) {
+      const prices = readPriceInputs();
+      if (!prices) return;
+      if (!pricesDirty(prices)) {
+        if (typeof onOk === 'function') onOk(); else showStatus('Tidak ada perubahan harga.', false);
         return;
       }
       lockActions(true);
       google.script.run
         .withSuccessHandler(res => {
           lockActions(false);
+          currentDetail.items = res.items;
+          currentDetail.hargaDiperbaruiOleh = res.hargaDiperbaruiOleh;
+          currentDetail.hargaDiperbaruiPada = res.hargaDiperbaruiPada;
           showStatus(res.message, false);
-          loadHistory();
+          if (typeof onOk === 'function') onOk();
         })
-        .withFailureHandler(err => {
-          lockActions(false);
-          showStatus(err.message, true);
-        })
-        .updateRequestPrices(currentUser.username, currentDetail.idPengajuan, prices);
+        .withFailureHandler(err => { lockActions(false); showStatus(err.message, true); })
+        .saveRequestPrices(currentUser.username, currentDetail.idPengajuan, prices);
     }
 
     function submitDecision(decision) {
       const d = currentDetail;
       const note = (document.getElementById('decisionNote').value || '').trim();
-      let prices = [];
-      try {
-        prices = collectManagerItemPrices();
-      } catch (err) {
-        showStatus(err.message, true);
-        return;
-      }
       if (decision === 'Ditolak' && !note) {
         showStatus('Tulis alasan penolakan terlebih dahulu.', true);
         document.getElementById('decisionNote').focus();
         return;
       }
       if (!confirm(`${decision === 'Disetujui' ? 'Setujui' : 'Tolak'} pengajuan ${d.idPengajuan}?`)) return;
-      lockActions(true);
-      google.script.run
-        .withSuccessHandler(res => { showStatus(res.message, false); closeDetailModal(); loadHistory(); })
-        .withFailureHandler(err => { lockActions(false); showStatus(err.message, true); })
-        .decideRequest(currentUser.username, d.idPengajuan, decision, note, prices);
+      // harga yang sudah diketik ikut tersimpan lebih dulu agar tidak hilang
+      savePrices(() => {
+        lockActions(true);
+        google.script.run
+          .withSuccessHandler(res => { showStatus(res.message, false); closeDetailModal(); loadHistory(); })
+          .withFailureHandler(err => { lockActions(false); showStatus(err.message, true); })
+          .decideRequest(currentUser.username, d.idPengajuan, decision, note);
+      });
     }
 
     function submitArrival() {
@@ -1668,28 +1644,26 @@
     }
 
     function csvName(d) {
-      return (String(d.noOrder || d.idPengajuan || 'pengajuan').trim()).replace(/[^\w.-]+/g, '_') + '.csv';
-    }
-
-    function pdfName(d) {
-      const base = String((d && (d.noOrder || d.idPengajuan)) || 'Form-Pengajuan').trim();
-      return base.replace(/[\\/:*?"<>|]+/g, '-') + '.pdf';
+      return ('pengajuan-' + (d.noOrder || d.idPengajuan)).replace(/[^\w.-]+/g, '_') + '.csv';
     }
 
     function downloadCsv(docs, name) {
       const head = ['ID Pengajuan', 'No. Order', 'Tanggal', 'Proyek', 'Supplier', 'Bill To', 'TOP', 'No. Telepon', 'Lokasi Pengiriman', 'Status',
-        'Diajukan Oleh', 'Diperiksa Oleh', 'Disetujui Oleh', 'Alasan Keputusan', 'Catatan', 'Konfirmasi Kedatangan', 'Keterangan Kedatangan',
-        'No', 'Kode Barang', 'Nama Barang', 'Kategori', 'Spesifikasi', 'Jumlah', 'Satuan', 'Harga Satuan', 'Subtotal'];
+        'Diajukan Oleh', 'Diperiksa Oleh', 'Disetujui Oleh', 'Alasan Keputusan', 'Catatan', 'Konfirmasi Kedatangan', 'Keterangan Kedatangan', 'No', 'Kode Barang', 'Nama Barang', 'Kategori', 'Spesifikasi', 'Jumlah', 'Satuan'];
+      const withPrice = currentUser.role === 'manager';
+      if (withPrice) head.push('Harga Satuan', 'Subtotal');
       const lines = [head.map(csvCell).join(',')];
       docs.filter(Boolean).forEach(d => {
         const base = [d.idPengajuan, d.noOrder, d.tanggalPengajuan, d.proyek, d.supplier, d.billTo, d.top, d.noTelepon, d.lokasiPengiriman,
           d.statusPengajuan, d.diajukanOleh, d.diperiksaOleh, d.disetujuiOleh, d.alasanKeputusan, d.catatan,
           d.konfirmasiOleh ? d.konfirmasiOleh + ' (' + d.waktuKonfirmasi + ')' : '', d.keteranganKedatangan];
         (d.items || []).forEach((it, i) => {
-          const qty = Number(it.jumlah) || 0;
-          const hrg = Number(it.hargaSatuan) || 0;
-          const sub = hrg > 0 ? qty * hrg : '';
-          lines.push(base.concat([i + 1, it.kodeBarang, it.namaBarang, it.kategori, it.spesifikasi, it.jumlah, it.satuan, hrg > 0 ? hrg : '', sub]).map(csvCell).join(','));
+          const row = [i + 1, it.kodeBarang, it.namaBarang, it.kategori, it.spesifikasi, it.jumlah, it.satuan];
+          if (withPrice) {
+            const has = it.hargaSatuan !== undefined && it.hargaSatuan !== null && it.hargaSatuan !== '';
+            row.push(has ? it.hargaSatuan : '', has ? (Number(it.jumlah) || 0) * Number(it.hargaSatuan) : '');
+          }
+          lines.push(base.concat(row).map(csvCell).join(','));
         });
       });
       if (lines.length === 1) { showStatus('Tidak ada data untuk diunduh.', true); return; }
@@ -1704,28 +1678,22 @@
       showStatus('File ' + name + ' diunduh.', false);
     }
 
-    function buildDocHtml(d) {
-      const showPrice = hasAnyPrice(d);
+    // Membuka dialog cetak browser; pilih "Simpan sebagai PDF" untuk menyimpan.
+    function printDoc(d) {
+      if (!d) return;
+      const hasP = it => it.hargaSatuan !== undefined && it.hargaSatuan !== null && it.hargaSatuan !== '';
+      // kolom harga hanya dicetak untuk manager dan bila ada item yang diberi harga
+      const withPrice = currentUser.role === 'manager' && (d.items || []).some(hasP);
+      let grand = 0;
       const rows = (d.items || []).map((it, i) => {
-        const qty = Number(it.jumlah) || 0;
-        const hrg = Number(it.hargaSatuan) || 0;
-        const sub = qty * hrg;
-        return `<tr>
-          <td>${i + 1}</td>
-          <td>${esc(it.kodeBarang)}</td>
-          <td>${esc(it.namaBarang)}</td>
-          <td>${esc(it.kategori)}</td>
-          <td>${esc(it.spesifikasi || '-')}</td>
-          <td class="r">${esc(it.jumlah)}</td>
-          <td>${esc(it.satuan)}</td>
-          ${showPrice ? `<td class="r">${fmtRp(hrg)}</td><td class="r">${fmtRp(sub)}</td>` : ''}
-        </tr>`;
-      }).join('');
-
-      const tfoot = showPrice
-        ? `<tfoot><tr><td colspan="8" class="r"><b>Total Harga Keseluruhan</b></td><td class="r"><b>${fmtRp(calcRequestTotal(d))}</b></td></tr></tfoot>`
-        : '';
-
+        let priceCells = '';
+        if (withPrice) {
+          const sub = hasP(it) ? (Number(it.jumlah) || 0) * Number(it.hargaSatuan) : null;
+          if (sub !== null) grand += sub;
+          priceCells = `<td class="r">${hasP(it) ? fmtRp(it.hargaSatuan) : '-'}</td><td class="r">${sub !== null ? fmtRp(sub) : '-'}</td>`;
+        }
+        return `<tr><td>${i + 1}</td><td>${esc(it.kodeBarang)}</td><td>${esc(it.namaBarang)}</td><td>${esc(it.kategori)}</td><td>${esc(it.spesifikasi || '-')}</td><td class="r">${esc(it.jumlah)}</td><td>${esc(it.satuan)}</td>${priceCells}</tr>`;
+      }).join('') + (withPrice ? `<tr><td colspan="8" class="r"><b>Total${(d.items || []).every(hasP) ? '' : ' (item berharga)'}</b></td><td class="r"><b>${fmtRp(grand)}</b></td></tr>` : '');
       const meta = [['No. Order', d.noOrder], ['Tanggal', d.tanggalPengajuan], ['Proyek', d.proyek], ['Supplier', d.supplier],
         ['Bill To', d.billTo], ['TOP', d.top], ['No. Telepon', d.noTelepon], ['Lokasi Pengiriman', d.lokasiPengiriman]]
         .map(([k, v]) => `<div><span>${k}</span><b>${esc(v || '-')}</b></div>`).join('');
@@ -1733,60 +1701,13 @@
       const dec = d.waktuKeputusan
         ? `<p class="pdec"><b>${esc(d.statusPengajuan)}</b> oleh ${esc(d.diputuskanOleh)} pada ${esc(d.waktuKeputusan)}${d.alasanKeputusan ? '. Catatan: ' + esc(d.alasanKeputusan) : ''}</p>` : '';
       const arr = d.waktuKonfirmasi ? `<p class="pdec"><b>Barang diterima</b> — ${esc(d.konfirmasiOleh)} pada ${esc(d.waktuKonfirmasi)}. Keterangan: ${esc(d.keteranganKedatangan)}</p>` : '';
-
-      return `
-        <div class="phead">
-          <div><h2>Pengajuan Material</h2><div>Haruman Property</div></div>
-          <div class="pstatus">${esc(d.statusPengajuan)}<small>${esc(d.idPengajuan)}</small></div>
-        </div>
+      document.getElementById('printArea').innerHTML = `
+        <div class="phead"><div><h2>Pengajuan Material</h2><div>Haruman Property</div></div>
+          <div class="pstatus">${esc(d.statusPengajuan)}<small>${esc(d.idPengajuan)}</small></div></div>
         <div class="pmeta">${meta}</div>
-        <table>
-          <thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Spesifikasi</th><th class="r">Jumlah</th><th>Satuan</th>${showPrice ? '<th class="r">Harga Satuan</th><th class="r">Subtotal</th>' : ''}</tr></thead>
-          <tbody>${rows}</tbody>
-          ${tfoot}
-        </table>
-        <p style="margin-top:8px"><b>Catatan:</b> ${esc(d.catatan || '-')}</p>${dec}${arr}
-        <div class="psigns">${signs}</div>`;
-    }
-
-    // Unduh langsung file PDF dengan nama otomatis sesuai Nomor Order
-    function downloadPdf(d) {
-      if (!d) return;
-      const fileName = pdfName(d);
-      const area = document.getElementById('printArea');
-      area.innerHTML = buildDocHtml(d);
-
-      // Fallback ke window.print() jika CDN html2pdf gagal dimuat (misal offline)
-      if (typeof html2pdf === 'undefined') {
-        document.title = fileName.replace(/\.pdf$/i, '');
-        setTimeout(() => window.print(), 60);
-        return;
-      }
-
-      area.classList.add('pdf-rendering');
-      showStatus('Menyiapkan file ' + fileName + '...', false);
-
-      const opt = {
-        margin: [12, 12, 12, 12],
-        filename: fileName,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-      };
-
-      html2pdf()
-        .set(opt)
-        .from(area)
-        .save()
-        .then(() => {
-          area.classList.remove('pdf-rendering');
-          showStatus('File ' + fileName + ' berhasil diunduh.', false);
-        })
-        .catch(err => {
-          area.classList.remove('pdf-rendering');
-          showStatus('Gagal membuat PDF: ' + (err && err.message ? err.message : err), true);
-        });
+        <table><thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Spesifikasi</th><th>Jumlah</th><th>Satuan</th>${withPrice ? '<th>Harga Satuan</th><th>Subtotal</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>
+        <p><b>Catatan:</b> ${esc(d.catatan || '-')}</p>${dec}${arr}<div class="psigns">${signs}</div>`;
+      setTimeout(() => window.print(), 60);
     }
 
     /* ========== STAFF: FORM PENGAJUAN (TANPA HARGA) ========== */
@@ -1950,7 +1871,7 @@
     }
 
     function draftCsv() { const d = draftDoc(); if (d) downloadCsv([d], csvName(d)); }
-    function draftPdf() { const d = draftDoc(); if (d) downloadPdf(d); }
+    function draftPrint() { const d = draftDoc(); if (d) printDoc(d); }
 
     function handleSubmitRequest(e) {
       e.preventDefault();
