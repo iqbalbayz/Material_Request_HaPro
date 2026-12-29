@@ -448,6 +448,7 @@
         <div class="toolbar">
           <span id="histCount" class="muted"></span>
           <button type="button" class="secondary small" onclick="exportList('hist')">Unduh CSV (sesuai filter)</button>
+          <button type="button" class="secondary small" onclick="exportListPdf('hist')">Unduh PDF Disetujui (sesuai filter)</button>
         </div>
         <div class="table-wrap"><table>
           <thead><tr><th>ID Pengajuan</th><th>No. Order</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th>Item</th><th>Status</th><th>Aksi</th></tr></thead>
@@ -571,6 +572,7 @@
         <div class="toolbar">
           <span id="logCount" class="muted"></span>
           <button type="button" class="secondary small" onclick="exportList('log')">Unduh CSV (sesuai filter)</button>
+          <button type="button" class="secondary small" onclick="exportListPdf('log')">Unduh PDF Disetujui (sesuai filter)</button>
         </div>
         <div class="table-wrap"><table>
           <thead><tr><th>ID Pengajuan</th><th>No. Order</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th>Item</th><th>Status</th><th>Aksi</th></tr></thead>
@@ -609,6 +611,7 @@
         <div class="toolbar">
           <span id="mineCount" class="muted"></span>
           <button type="button" class="secondary small" onclick="exportList('mine')">Unduh CSV (sesuai filter)</button>
+          <button type="button" class="secondary small" onclick="exportListPdf('mine')">Unduh PDF Disetujui (sesuai filter)</button>
         </div>
         <div class="table-wrap"><table>
           <thead><tr><th>ID Pengajuan</th><th>No. Order</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th>Item</th><th>Status</th><th>Aksi</th></tr></thead>
@@ -651,6 +654,8 @@
 
   <div id="printArea"></div>
 
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="vendor/jspdf.plugin.autotable.min.js"></script>
   <script>
     /* ===== Adapter: meniru google.script.run agar kode lama tetap jalan di GitHub Pages ===== */
     // GANTI dengan URL Web App Apps Script Anda (berakhiran /exec)
@@ -688,6 +693,7 @@
   </script>
   <script>
     const TAB_IDS = ['tab-users', 'tab-items', 'tab-locations', 'tab-history', 'tab-request', 'tab-myrequests', 'tab-logistik', 'tab-budget', 'tab-budgetview'];
+    const APP_TITLE = document.title;
     const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     const esc = escapeHtml;
     let currentUser = null;
@@ -1452,7 +1458,9 @@
           <td style="white-space:nowrap">
             <button type="button" class="${review ? '' : 'secondary '}small" onclick="openDetail('${id}','${p}')">${review ? (p === 'log' ? 'Konfirmasi' : 'Tinjau') : 'Detail'}</button>
             <button type="button" class="secondary small" onclick="downloadCsv([findReq('${id}','${p}')], csvName(findReq('${id}','${p}')))">CSV</button>
-            <button type="button" class="secondary small" onclick="printDoc(findReq('${id}','${p}'))">PDF</button>
+            ${isApprovedReq(h)
+              ? `<button type="button" class="secondary small" onclick="downloadPdf([findReq('${id}','${p}')], pdfName(findReq('${id}','${p}')))">PDF</button>`
+              : `<button type="button" class="secondary small" onclick="printDoc(findReq('${id}','${p}'))">Cetak</button>`}
           </td></tr>`;
       }).join('') : '<tr><td colspan="8" class="empty">Belum ada pengajuan yang cocok.</td></tr>';
     }
@@ -1460,7 +1468,8 @@
     function findReq(id, p) { return listOf(p).find(x => x.idPengajuan === id); }
 
     function exportList(p) {
-      downloadCsv(filteredRequests(p), 'pengajuan-material-' + todayStr() + '.csv');
+      const rows = filteredRequests(p);
+      downloadCsv(rows, rows.length === 1 ? csvName(rows[0]) : 'pengajuan-material-' + todayStr() + '.csv');
     }
 
     // Tanda tangan digital muncul otomatis setelah masing-masing pihak berinteraksi dengan form.
@@ -1513,7 +1522,8 @@
         ? `<div class="decision ${h.statusPengajuan === 'Ditolak' ? 'no' : 'ok'}"><b>${esc(h.statusPengajuan)}</b> oleh ${esc(h.diputuskanOleh)} · ${esc(h.waktuKeputusan)}${h.alasanKeputusan ? '<br/>' + esc(h.alasanKeputusan) : ''}</div>` : '';
       if (h.waktuKonfirmasi) box += `<div class="decision ok"><b>Barang diterima</b> · ${esc(h.konfirmasiOleh)} · ${esc(h.waktuKonfirmasi)}<br/>${esc(h.keteranganKedatangan)}</div>`;
       let btns = `<button type="button" class="secondary" onclick="downloadCsv([currentDetail], csvName(currentDetail))">Unduh CSV</button>
-        <button type="button" class="secondary" onclick="printDoc(currentDetail)">Cetak / PDF</button>`;
+        ${isApprovedReq(h) ? '<button type="button" class="secondary" onclick="downloadPdf([currentDetail], pdfName(currentDetail))">Unduh PDF</button>' : ''}
+        <button type="button" class="secondary" onclick="printDoc(currentDetail)">Cetak</button>`;
       if (mgr) btns += '<button type="button" class="secondary" onclick="savePrices()">Simpan Harga</button>';
       if (mgr && h.statusPengajuan === 'Diajukan') {
         box += '<div class="form-group" style="margin-top:12px"><label for="decisionNote">Catatan keputusan (wajib jika menolak)</label><textarea id="decisionNote" rows="2" placeholder="Contoh: stok masih tersedia di gudang"></textarea></div>';
@@ -1643,8 +1653,14 @@
       return '"' + t.replace(/"/g, '""') + '"';
     }
 
+    // Nama file unduhan = No. Order (karakter yang tidak boleh di nama file, mis. "/", diganti "-").
+    function orderFileBase(d) {
+      const raw = String((d && (d.noOrder || d.idPengajuan)) || 'pengajuan').trim();
+      return raw.replace(/[\\/:*?"<>|\s]+/g, '-').replace(/^[-.]+|[-.]+$/g, '') || 'pengajuan';
+    }
+
     function csvName(d) {
-      return ('pengajuan-' + (d.noOrder || d.idPengajuan)).replace(/[^\w.-]+/g, '_') + '.csv';
+      return orderFileBase(d) + '.csv';
     }
 
     function downloadCsv(docs, name) {
@@ -1707,7 +1723,153 @@
         <div class="pmeta">${meta}</div>
         <table><thead><tr><th>No</th><th>Kode</th><th>Nama Barang</th><th>Kategori</th><th>Spesifikasi</th><th>Jumlah</th><th>Satuan</th>${withPrice ? '<th>Harga Satuan</th><th>Subtotal</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>
         <p><b>Catatan:</b> ${esc(d.catatan || '-')}</p>${dec}${arr}<div class="psigns">${signs}</div>`;
+      // judul halaman menjadi nama file bawaan saat memilih "Simpan sebagai PDF"
+      document.title = orderFileBase(d);
+      const restoreTitle = () => { document.title = APP_TITLE; window.removeEventListener('afterprint', restoreTitle); };
+      window.addEventListener('afterprint', restoreTitle);
       setTimeout(() => window.print(), 60);
+    }
+
+    /* ========== UNDUH PDF (FILE LANGSUNG) UNTUK PENGAJUAN YANG SUDAH DISETUJUI ========== */
+    function isApprovedReq(d) {
+      return !!d && (d.statusPengajuan === 'Disetujui' || d.statusPengajuan === 'Selesai');
+    }
+
+    function pdfName(d) {
+      return orderFileBase(d) + '.pdf';
+    }
+
+    // Menggambar satu pengajuan (halaman baru bila bukan yang pertama).
+    function drawRequestPdf(pdf, d, first) {
+      if (!first) pdf.addPage();
+      const W = pdf.internal.pageSize.getWidth();
+      const H = pdf.internal.pageSize.getHeight();
+      const M = 14;
+      const navy = [27, 54, 93];
+      const items = d.items || [];
+      const hasP = it => it.hargaSatuan !== undefined && it.hargaSatuan !== null && it.hargaSatuan !== '';
+      const withPrice = currentUser.role === 'manager' && items.some(hasP);
+
+      // kepala dokumen
+      pdf.setFillColor(navy[0], navy[1], navy[2]);
+      pdf.rect(0, 0, W, 24, 'F');
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(16); pdf.text('Pengajuan Material', M, 12);
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10); pdf.text('Haruman Property', M, 18);
+      pdf.setFont('helvetica', 'bold'); pdf.setFontSize(12); pdf.text(String(d.statusPengajuan), W - M, 11, { align: 'right' });
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.text(String(d.idPengajuan), W - M, 17, { align: 'right' });
+      pdf.setTextColor(0, 0, 0);
+
+      // data pengajuan (dua kolom)
+      const meta = [['No. Order', d.noOrder], ['Tanggal', d.tanggalPengajuan], ['Proyek', d.proyek], ['Supplier', d.supplier],
+        ['Bill To', d.billTo], ['TOP', d.top], ['No. Telepon', d.noTelepon], ['Lokasi Pengiriman', d.lokasiPengiriman]];
+      const colW = (W - 2 * M) / 2;
+      meta.forEach(([k, v], i) => {
+        const x = M + (i % 2) * colW;
+        const yy = 33 + Math.floor(i / 2) * 15;
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9.5);
+        let t = pdf.splitTextToSize(String(v || '-'), colW - 6);
+        if (t.length > 2) t = [t[0], t[1].replace(/.{0,3}$/, '') + '...'];
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(100, 100, 100); pdf.text(k, x, yy);
+        pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9.5); pdf.setTextColor(0, 0, 0); pdf.text(t, x, yy + 4.5, { lineHeightFactor: 1.15 });
+      });
+
+      // tabel barang
+      const head = ['No', 'Kode', 'Nama Barang', 'Kategori', 'Spesifikasi', 'Jumlah', 'Satuan'].concat(withPrice ? ['Harga Satuan', 'Subtotal'] : []);
+      let grand = 0;
+      const body = items.map((it, i) => {
+        const row = [i + 1, it.kodeBarang, it.namaBarang, it.kategori, it.spesifikasi || '-', it.jumlah, it.satuan];
+        if (withPrice) {
+          const sub = hasP(it) ? (Number(it.jumlah) || 0) * Number(it.hargaSatuan) : null;
+          if (sub !== null) grand += sub;
+          row.push(hasP(it) ? fmtRp(it.hargaSatuan) : '-', sub !== null ? fmtRp(sub) : '-');
+        }
+        return row.map(v => String(v == null ? '' : v));
+      });
+      if (withPrice) {
+        body.push([
+          { content: 'Total' + (items.every(hasP) ? '' : ' (item berharga)'), colSpan: 8, styles: { halign: 'right', fontStyle: 'bold' } },
+          { content: fmtRp(grand), styles: { halign: 'right', fontStyle: 'bold' } }
+        ]);
+      }
+      const colStyles = { 0: { cellWidth: 9 }, 1: { cellWidth: 15 }, 5: { halign: 'right', cellWidth: 15 }, 6: { cellWidth: 16 } };
+      if (withPrice) { colStyles[7] = { halign: 'right', cellWidth: 25 }; colStyles[8] = { halign: 'right', cellWidth: 27 }; }
+      pdf.autoTable({
+        startY: 33 + 4 * 15 + 1, head: [head], body: body, theme: 'grid',
+        margin: { left: M, right: M, bottom: 18 },
+        rowPageBreak: 'avoid',
+        styles: { fontSize: 8.5, cellPadding: 1.8, textColor: [20, 20, 20] },
+        headStyles: { fillColor: navy, textColor: 255 },
+        columnStyles: colStyles
+      });
+      let y = pdf.lastAutoTable.finalY + 7;
+
+      // catatan, keputusan, kedatangan
+      const para = text => {
+        const lines = pdf.splitTextToSize(text, W - 2 * M);
+        const need = lines.length * 4.4 + 2;
+        if (y + need > H - 18) { pdf.addPage(); y = M; }
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(9); pdf.setTextColor(0, 0, 0);
+        pdf.text(lines, M, y);
+        y += need;
+      };
+      para('Catatan: ' + (d.catatan || '-'));
+      if (d.waktuKeputusan) {
+        para(d.statusPengajuan + ' oleh ' + (d.diputuskanOleh || '-') + ' pada ' + d.waktuKeputusan +
+          (d.alasanKeputusan ? '. Catatan: ' + d.alasanKeputusan : ''));
+      }
+      if (d.waktuKonfirmasi) {
+        para('Barang diterima - ' + (d.konfirmasiOleh || '-') + ' pada ' + d.waktuKonfirmasi + '. Keterangan: ' + (d.keteranganKedatangan || '-'));
+      }
+
+      // tanda tangan digital
+      if (y + 38 > H - 16) { pdf.addPage(); y = M; }
+      y += 4;
+      const sw = (W - 2 * M) / 3;
+      signRoles(d).forEach(([role, name, g], i) => {
+        const x = M + i * sw;
+        pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8.5); pdf.setTextColor(80, 80, 80);
+        pdf.text(role, x + sw / 2, y, { align: 'center' });
+        if (g) {
+          pdf.setFontSize(8);
+          if (g.no) pdf.setTextColor(185, 28, 28); else pdf.setTextColor(22, 120, 60);
+          pdf.text(g.label + ' - ' + g.at, x + sw / 2, y + 10, { align: 'center' });
+        }
+        pdf.setDrawColor(120, 120, 120);
+        pdf.line(x + 4, y + 22, x + sw - 4, y + 22);
+        pdf.setTextColor(0, 0, 0); pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9);
+        pdf.text(String(name).replace(/\s*\((Staff|Manager|Logistik)\)$/, ''), x + sw / 2, y + 27, { align: 'center' });
+      });
+    }
+
+    // Mengunduh PDF langsung (bukan dialog cetak). Hanya pengajuan berstatus Disetujui / Selesai.
+    function downloadPdf(docs, name) {
+      const list = (docs || []).filter(isApprovedReq);
+      if (!list.length) { showStatus('Tidak ada pengajuan yang sudah disetujui manager untuk diunduh.', true); return; }
+      if (!(window.jspdf && window.jspdf.jsPDF)) { showStatus('Pustaka PDF belum termuat. Muat ulang halaman, lalu coba lagi.', true); return; }
+      try {
+        const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+        list.forEach((d, i) => drawRequestPdf(pdf, d, i === 0));
+        const n = pdf.getNumberOfPages();
+        const W = pdf.internal.pageSize.getWidth();
+        const H = pdf.internal.pageSize.getHeight();
+        const stamp = new Date().toLocaleString('id-ID');
+        for (let i = 1; i <= n; i++) {
+          pdf.setPage(i);
+          pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(130, 130, 130);
+          pdf.text('Diunduh ' + stamp + ' oleh ' + currentUser.nama, 14, H - 8);
+          pdf.text('Halaman ' + i + ' dari ' + n, W - 14, H - 8, { align: 'right' });
+        }
+        pdf.save(name);
+        showStatus('File ' + name + ' diunduh (' + list.length + ' pengajuan).', false);
+      } catch (e) {
+        showStatus('Gagal membuat PDF: ' + e.message, true);
+      }
+    }
+
+    function exportListPdf(p) {
+      const rows = filteredRequests(p).filter(isApprovedReq);
+      downloadPdf(rows, rows.length === 1 ? pdfName(rows[0]) : 'pengajuan-disetujui-' + todayStr() + '.pdf');
     }
 
     /* ========== STAFF: FORM PENGAJUAN (TANPA HARGA) ========== */
