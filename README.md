@@ -13,6 +13,6 @@ Frontend: GitHub Pages (`index.html`). Backend + database: Google Apps Script + 
 
 ## 2. Pasang frontend (GitHub Pages)
 1. Buka `index.html`, ganti `GANTI_DENGAN_URL_WEB_APP_ANDA` dengan URL `/exec` tadi.
-2. Upload `index.html`, `.nojekyll`, `README.md` ke repo GitHub.
+2. Upload `index.html`, `.nojekyll`, `README.md`, dan folder `vendor/` (berisi pustaka PDF jsPDF dan AutoTable) ke repo GitHub. Tanpa folder `vendor/`, tombol Unduh PDF tidak berfungsi.
 3. **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)` → Save**.
 4. Buka `https://USERNAME.github.io/NAMA-REPO/`.
